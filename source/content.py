@@ -2,6 +2,7 @@
 
 Nunca publicar aqui: senha, dado de cliente, defeito de segurança ou código de repositório privado.
 """
+import math
 from collections import namedtuple
 
 ADDRESS = "https://ensatecnologia.github.io/"
@@ -70,46 +71,131 @@ def contact(t):
 <address>Rua José Salvador Diniz, 85, Ponte do Imaruim, Palhoça, SC, {t('Brasil', 'Brazil')}</address></section>"""
 
 
-def listing(items):
-    return "".join(f"<article><h3>{name}</h3><p>{text}</p></article>" for name, text in items)
+# Imagem real de cada produto (arquivo, largura, altura, descrição). Sem imagem própria, vale o desenho de art().
+PHOTOS = {
+    "ensabrew-100a": ("ensabrew-front.webp", 1113, 841, ("Controlador ENSABrew-100A: caixa cinza com painel verde, visor e teclas.", "ENSABrew-100A controller: grey box with a green panel, display and keys.")),
+    "ensabiofeedback-100a": ("ensabiofeedback-game.webp", 1440, 810, ("Cenário do jogo: plataforma clara em uma cidade futurista azul e verde.", "Game scenery: a light platform in a blue and green futuristic city.")),
+    "ensafield-100a": ("ensafield-panel.webp", 1600, 592, ("Arte do painel frontal: chave liga e desliga, área da tela, três conectores, cinco luzes, ajuste e bornes de potência.", "Front panel artwork: power switch, screen area, three connectors, five lights, adjustment knob and power terminals.")),
+    "ensaino": ("ensaino-200a.webp", 1600, 1488, ("Placa ENSAino-200A vista de cima, desenhada a partir dos arquivos de fabricação.", "ENSAino-200A board seen from above, drawn from its fabrication files.")),
+}
+CAPTIONS = {
+    "ensabrew-100a": ("Imagem do projeto mecânico, versão 2.0.", "Image from the mechanical design, version 2.0."),
+    "ensabiofeedback-100a": ("Cenário do jogo que acompanha o aparelho.", "Scenery of the game that goes with the unit."),
+    "ensafield-100a": ("Arte do painel frontal, versão 1.1.", "Front panel artwork, version 1.1."),
+    "ensaino": ("ENSAino-200A, desenhada a partir dos arquivos de fabricação.", "ENSAino-200A, drawn from its fabrication files."),
+}
+
+# Ícones de linha, em uma grade de 24 por 24.
+ICONS = {
+    "bell": "M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4", "cable": "M3 12h6M15 12h6M9 8v8M15 8v8M11 5l2 3M13 16l-2 3",
+    "clock": "M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M12 7v5l3.5 2", "map": "M4 6l5-2l6 2l5-2v14l-5 2l-6-2l-5 2zM9 4v14M15 6v14",
+    "coin": "M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M14.8 9c-.6-1.2-5.6-1.6-5.6.8c0 2.6 5.8 1.4 5.8 4.2c0 2.4-5.4 2.2-6 .6M12 6.2v11.6",
+    "drop": "M12 3c4 5 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 2-6 6-11z", "heat": "M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0M12 9v8",
+    "battery": "M3 8h15v8H3zM21 11v2M6 11v2M9 11v2M12 11v2", "wifi": "M3 9.5a13 13 0 0 1 18 0M6 13a8.500 8.500 0 0 1 12 0M9 16.300a4.300 4.300 0 0 1 6 0M12 19.500v.1",
+    "chip": "M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4",
+    "heart": "M12 20C5 15 3 12 3 8.800A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 9 1.800C21 12 19 15 12 20zM6 12h3l1.500-3l2.500 5l1.500-2H18",
+    "wave": "M3 12h4l2-7l4 14l3-9l1.500 2H21", "chart": "M4 4v16h16M8 16v-4M12 16V8M16 16v-6", "save": "M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6",
+    "screen": "M3 5h18v11H3zM9 20h6M12 16v4", "two": "M4 4h7v16H4zM13 4h7v16h-7zM7.500 8v3M16.500 8v3", "gear": "M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4M4 12h4M12 12h8M10 10v4",
+    "pedal": "M4 19h16M5 16l13-6l1.500 3L7 19", "pulse": "M3 17h4V7h4v10h4V7h4v10h2", "count": "M4 6h16v12H4zM9.300 6v12M14.700 6v12M6.600 10v4M12 10v4M17.400 10v4",
+    "breath": "M12 5v14M12 5l-4 4M12 5l4 4M4 19c2-2 3-2 5 0M15 19c2-2 3-2 5 0", "offline": "M12 3l8 3v6c0 5-3.500 7.500-8 9c-4.500-1.500-8-4-8-9V6zM8.500 12l2.500 2.500l4.500-5",
+    "relay": "M3 12h5l7-5M16 12h5M8 12v.1M12 16v4M9 20h6", "power": "M12 3v9M7 6.500a8 8 0 1 0 10 0", "list": "M9 6h11M9 12h11M9 18h11M4.500 6h.1M4.500 12h.1M4.500 18h.1",
+}
+
+
+def icon(name):
+    return f'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="{ICONS[name]}"/></svg>'
+
+
+def art(page):
+    """Desenho do que o equipamento faz, para os produtos sem imagem própria."""
+    if page == "ensamed":            # posto: bomba, tanques no chão e o painel com os setores
+        dots = "".join(f'<circle class="{"f" if k != 6 else "a"}" cx="{352 + 22 * (k % 4)}" cy="{74 + 20 * (k // 4)}" r="6"/>' for k in range(16))
+        body = ('<path class="l" d="M20,150H460"/><path class="w" d="M40,60h150v14H40zM56,74v76M174,74v76"/><path class="w" d="M96,100h36v50H96z"/><path class="s" d="M102,108h24v12h-24M132,112h10v26"/>'
+                '<rect class="g" x="40" y="176" width="96" height="42" rx="21"/><rect class="g" x="160" y="176" width="96" height="42" rx="21"/><rect class="l" x="40" y="176" width="96" height="42" rx="21"/><rect class="l" x="160" y="176" width="96" height="42" rx="21"/>'
+                '<path class="s" d="M88,176v-26M208,176v-26M136,197h24M256,197h44V110h30"/><circle class="f" cx="88" cy="197" r="5"/><circle class="f" cx="208" cy="197" r="5"/>'
+                f'<rect class="w" x="330" y="34" width="110" height="112" rx="8"/><path class="s" d="M342,50h86"/>{dots}')
+    elif page == "ensacoin-100a":    # moeda, máquina e os dois serviços
+        body = ('<circle class="w" cx="66" cy="70" r="24"/><path class="l" d="M66,58v24M58,62h12M58,78h12M98,82l36,18M126,90l8,10l-13,3"/>'
+                '<rect class="w" x="150" y="34" width="130" height="176" rx="10"/><rect class="g" x="168" y="52" width="94" height="38" rx="4"/><path class="s" d="M178,66h56M178,76h34"/><path class="l" d="M206,112h20"/><circle class="w" cx="192" cy="150" r="11"/><circle class="f" cx="238" cy="150" r="11"/><path class="s" d="M168,184h94"/>'
+                '<path class="l" d="M280,86h40M280,164h40"/><circle class="w" cx="372" cy="80" r="36"/><circle class="g" cx="372" cy="80" r="36"/><circle class="w" cx="372" cy="80" r="16"/><path class="l" d="M320,86l18,-4"/>'
+                '<path class="w" d="M340,146h52a18,18 0 0 1 18,18v32h-70z"/><path class="l" d="M410,176c30,0 14,28 40,28M320,164h20"/><circle class="f" cx="356" cy="200" r="7"/><circle class="f" cx="396" cy="200" r="7"/>')
+    elif page == "ensamilk-200a":    # tanque, duas saídas e garrafas
+        bottle = lambda x, level: (f'<path class="g" d="M{x - 17},{level}h34V214h-34z"/><path class="l" d="M{x - 8},148h16v12l9,12v42h-34v-42l9,-12z"/>')
+        body = ('<path class="g" d="M60,62h190v44H60z"/><rect class="l" x="60" y="26" width="190" height="80" rx="16"/><path class="s" d="M76,62c12,-6 22,6 34,0s22,6 34,0s22,6 34,0s22,6 34,0"/>'
+                '<path class="l" d="M104,106v26M206,106v26"/><path class="w" d="M92,112h24v12H92zM194,112h24v12h-24z"/>' + bottle(104, 186) + bottle(206, 176) +
+                '<rect class="w" x="310" y="44" width="124" height="150" rx="10"/><rect class="g" x="326" y="60" width="92" height="36" rx="4"/><path class="s" d="M336,74h50M336,84h30M250,66h30v50h30"/>'
+                + "".join(f'<circle class="w" cx="{346 + 26 * (k % 3)}" cy="{118 + 24 * (k // 3)}" r="8"/>' for k in range(9)) + '<path class="l" d="M40,214H270"/>')
+    elif page == "ensaflux-100a":    # tanque com sonar, termômetro, pulsos e o Wi-Fi
+        body = ('<path class="g" d="M36,130h104v80H36z"/><path class="l" d="M36,60v150h104V60"/><path class="s" d="M36,130h104M76,66l-10,56M100,66l10,56"/><rect class="f" x="72" y="46" width="32" height="16" rx="3"/>'
+                '<path class="l" d="M180,40a8,8 0 0 1 16,0v52a15,15 0 1 1 -16,0z"/><circle class="f" cx="188" cy="104" r="8"/><path class="l" d="M168,196h12v-28h14v28h14v-28h14v28h12"/>'
+                '<path class="s" d="M104,54h52v76h106M204,90h34v40M234,182h14v-32h14"/><rect class="w" x="262" y="92" width="92" height="82" rx="10"/><path class="s" d="M276,110h64v24h-64z"/><circle class="f" cx="284" cy="154" r="5"/><circle class="w" cx="308" cy="154" r="5"/><circle class="w" cx="332" cy="154" r="5"/>'
+                '<path class="l" d="M288,72a30,30 0 0 1 40,0M278,60a46,46 0 0 1 60,0M354,132h30"/><path class="w" d="M384,84h66v30h-66zM384,118h66v30h-66zM384,152h66v30h-66z"/><path class="s" d="M396,99h26M396,133h26M396,167h26"/><circle class="f" cx="438" cy="99" r="4"/><circle class="f" cx="438" cy="133" r="4"/><circle class="f" cx="438" cy="167" r="4"/>')
+    elif page == "ensapulse-100a":   # sete trens de pulsos somados
+        trains = "".join('<path class="l" d="M24,%d' % (42 + 28 * k) + "".join(f"h{w}v-14h{w}v14" for _ in range(n)) + f'H212"/><path class="s" d="M212,{42 + 28 * k}H262"/>' for k, (w, n) in enumerate(((10, 8), (16, 5), (7, 11), (22, 3), (12, 6), (9, 9), (28, 2))))
+        body = trains + '<rect class="w" x="262" y="22" width="86" height="200" rx="10"/><path class="l" d="M348,122h26"/><rect class="w" x="374" y="96" width="86" height="52" rx="6"/><path class="s" d="M395.500,96v52M417,96v52M438.500,96v52"/>' + "".join(f'<circle class="f" cx="280" cy="{42 + 28 * k}" r="5"/>' for k in range(7))
+    else:                            # EEG: cabeça com eletrodos e o sinal
+        points = " ".join(f"{x},{120 - 22 * math.sin(x / 7) * math.sin(x / 41) - 9 * math.sin(x / 2.7):.1f}" for x in range(250, 451))
+        body = ('<path class="g" d="M60,120a66,66 0 1 1 132,0c0,30 -14,42 -18,62v34h-66v-24h-22c-10,0 -8,-20 -10,-28l-20,-8z"/><path class="l" d="M60,120a66,66 0 1 1 132,0c0,30 -14,42 -18,62v34h-66v-24h-22c-10,0 -8,-20 -10,-28l-20,-8z"/>'
+                '<path class="s" d="M84,78C120,20 170,40 236,60M126,54C160,20 200,40 236,60M172,78C190,50 210,50 236,60"/><circle class="f" cx="84" cy="78" r="7"/><circle class="f" cx="126" cy="54" r="7"/><circle class="f" cx="172" cy="78" r="7"/>'
+                f'<rect class="w" x="236" y="40" width="222" height="160" rx="10"/><path class="s" d="M250,120h200M250,80h200M250,160h200"/><path class="l" d="M{points}"/>')
+    return f'<svg viewBox="0 0 480 240" aria-hidden="true">{body}</svg>'
+
+
+def picture(t, root, page):
+    if page not in PHOTOS:
+        return art(page)
+    file, width, height, alt = PHOTOS[page]
+    return f'<img src="{root}assets/{file}" width="{width}" height="{height}" alt="{t(*alt)}">'
+
+
+def tiles(t, root, items):
+    """Cartões dos produtos, com imagem, área de uso e resumo."""
+    return '<div class="cards">' + "".join(
+        f'<article class="card"><div class="art">{picture(t, root, page)}</div><div class="in"><span class="tag">{t(*area)}</span><h3><a href="{page}.html">{name}</a></h3><p>{t(*text)}</p></div></article>'
+        for page, name, area, text in items) + "</div>"
 
 
 def home(t, root):
-    rows = "".join(f'<article><h3><a href="{page}.html">{name}</a></h3><p>{t(*text)}</p><span class="tag">{t(*area)}</span></article>'
-                   for page, name, area, text in CATALOG[1:])
     return f"""<section class="head"><img class="big-logo" src="{root}assets/logo.webp" width="500" height="178" alt=""><h1>{t('Eletrônica feita em Palhoça', 'Electronics made in southern Brazil')}</h1>
 <p class="lead">{t('A ENSA Tecnologia projeta equipamentos eletrônicos por inteiro: a placa, o programa, o gabinete e o protocolo.',
   'ENSA Tecnologia designs electronic equipment as a whole: the board, the firmware, the enclosure and the protocol.')}</p></section>
-<section aria-labelledby="products"><h2 id="products">{t('Produtos', 'Products')}</h2>
-<div class="product"><a href="ensabrew-100a.html"><img src="{root}assets/ensabrew-front.webp" width="1113" height="841" alt="{t('Controlador ENSABrew-100A: caixa cinza com painel verde, visor e teclas.', 'ENSABrew-100A controller: grey box with a green panel, display and keys.')}"></a>
-<div><h3><a href="ensabrew-100a.html">ENSABrew-100A</a></h3>
-<p>{t(*CATALOG[0][3])}</p></div></div>
-<div class="rows">{rows}</div></section>
+<section aria-labelledby="products"><h2 id="products">{t('Produtos', 'Products')}</h2>{tiles(t, root, CATALOG)}</section>
 {contact(t)}"""
 
 
-def sheet(t, page, lead, sections, note="", actions=""):
-    """Página de produto: abertura, seções (título, conteúdo) e o fim comum a todas."""
-    name = next(item[1] for item in CATALOG if item[0] == page)
-    size = ' class="long"' if len(name) > 14 else ""
+def sheet(t, root, page, lead, sections, specs, note="", actions=""):
+    """Padrão das páginas de produto: abertura com imagem, seções, ficha técnica, outros produtos e contato."""
+    _, name, area, _ = next(item for item in CATALOG if item[0] == page)
     note = f'\n<p class="note">{note}</p>' if note else ""
+    caption = t(*CAPTIONS.get(page, ("Desenho ilustrativo.", "Illustrative drawing.")))
+    data = '<dl class="specs">' + "".join(f"<div><dt>{key}</dt><dd>{value}</dd></div>" for key, value in specs) + "</dl>"
     body = "".join(f'<section aria-labelledby="part{n}"><h2 id="part{n}">{title}</h2>\n{text}</section>\n'
-                   for n, (title, text) in enumerate(sections, 1))
-    return f"""<section class="head"><h1{size}>{name}</h1>
+                   for n, (title, text) in enumerate((*sections, (t("Ficha técnica", "Data sheet"), data)), 1))
+    return f"""<section class="head product-head"><div><p class="tag">{t(*area)}</p><h1>{name}</h1>
 <p class="lead">{lead}</p>{note}
-<p class="actions"><a class="button" href="tel:+554830171000">{t('Ligar para a ENSA', 'Call ENSA')}</a>{actions}</p></section>
-{body}{others(t, page)}
+<p class="actions"><a class="button" href="tel:+554830171000">{t('Ligar para a ENSA', 'Call ENSA')}</a>{actions}</p></div>
+<figure class="frame art">{picture(t, root, page)}<figcaption>{caption}</figcaption></figure></section>
+{body}{others(t, root, page)}
 {contact(t)}"""
 
 
-def others(t, page):
-    links = " · ".join(f'<a href="{item[0]}.html">{item[1]}</a>' for item in CATALOG if item[0] != page)
-    return f"""<section aria-labelledby="others"><h2 id="others">{t('Outros produtos', 'Other products')}</h2>
-<p class="intro names">{links}</p></section>"""
+def others(t, root, page):
+    """Os três produtos seguintes da lista, e o caminho para todos."""
+    here = next(k for k, item in enumerate(CATALOG) if item[0] == page)
+    following = [CATALOG[(here + k) % len(CATALOG)] for k in (1, 2, 3)]
+    return f"""<section aria-labelledby="others"><h2 id="others">{t('Outros produtos', 'Other products')}</h2>{tiles(t, root, following)}
+<p class="all"><a href="index.html">{t('Ver todos os produtos', 'See all products')}</a></p></section>"""
 
 
-def rows(items):
-    return f'<div class="rows">{listing(items)}</div>'
+def cards(items, icons):
+    """Funções: ícone, nome e explicação."""
+    icons = icons.split()
+    assert len(icons) == len(items), icons
+    return '<div class="functions">' + "".join(f'<article>{icon(i)}<h3>{name}</h3><p>{text}</p></article>' for i, (name, text) in zip(icons, items)) + "</div>"
+
+
+def steps(items):
+    return '<ol class="steps">' + "".join(f"<li><h3>{name}</h3><p>{text}</p></li>" for name, text in items) + "</ol>"
 
 
 def intro(text):
@@ -120,13 +206,8 @@ def warning(text):
     return f'\n<p class="warning">{text}</p>'
 
 
-def figure(root, file, width, height, alt, caption):
-    return (f'<figure class="shot"><img src="{root}assets/{file}" width="{width}" height="{height}" alt="{alt}">'
-            f'<figcaption>{caption}</figcaption></figure>')
-
-
 def ensabrew(t, root):
-    steps = (
+    stages = (
         (t("Enchimento", "Filling"), t("Conta os litros pelo sensor de fluxo e fecha a água no volume pedido.", "Counts litres with the flow sensor and closes the water at the volume you asked for.")),
         (t("Brassagem", "Mash"), t("Até dez patamares, cada um com a sua temperatura e o seu tempo.", "Up to ten steps, each with its own temperature and time.")),
         (t("Fervura", "Boil"), t("Conta o tempo e avisa a cada adição de lúpulo.", "Keeps the time and calls for each hop addition.")),
@@ -136,22 +217,21 @@ def ensabrew(t, root):
         (t("Panela sem líquido", "Empty kettle"), t("Com o sensor de nível ligado, a resistência não fica acesa a seco.", "With the level sensor connected, the heater does not run dry.")),
         (t("Água que não chega", "Water that does not come"), t("Sem fluxo por 15 segundos, a válvula fecha e a tela avisa.", "After 15 seconds with no flow, the valve closes and the screen says so.")),
         (t("Queda de energia", "Power failure"), t("Na volta, a brassagem pode ser continuada pela receita.", "When power returns, the mash can be resumed from the recipe.")))
-    return f"""<section class="head"><h1>ENSABrew-100A</h1>
-<p class="lead">{t('O controlador que segue a receita da sua cerveja: enche, aquece, conta o tempo e chama você só quando precisa.',
-  'The controller that follows your beer recipe: it fills, heats, keeps the time and calls you only when needed.')}</p>
-<p class="actions"><a class="button" href="tel:+554830171000">{t('Ligar para a ENSA', 'Call ENSA')}</a>
-<a class="button quiet" href="{GITHUB}ENSABrew-100A">{t('Projeto no GitHub', 'Project on GitHub')}</a></p></section>
-<section aria-labelledby="unit"><h2 id="unit">{t('O equipamento', 'The unit')}</h2>
-<div class="views"><img src="{root}assets/ensabrew-front.webp" width="1113" height="841" alt="{t('Frente: visor, seis teclas e quatro luzes.', 'Front: display, six keys and four lights.')}">
-<img src="{root}assets/ensabrew-back.webp" width="1113" height="841" alt="{t('Traseira: conectores identificados para sensores e acionamentos.', 'Back: labelled connectors for sensors and outputs.')}"></div>
-<p class="intro">{t('Imagens do projeto mecânico, versão 2.0. Funciona pelas teclas e pelo visor, sem internet.', 'Images from the mechanical design, version 2.0. It works from its keys and display, with no internet.')}</p></section>
-<section aria-labelledby="steps"><h2 id="steps">{t('Do malte ao descanso', 'From malt to rest')}</h2><div class="rows">{listing(steps)}</div></section>
-<section aria-labelledby="guards"><h2 id="guards">{t('Quando algo sai do previsto', 'When something goes wrong')}</h2><div class="rows">{listing(guards)}</div>
-<p class="warning">{t('Estas proteções não substituem um termostato físico de segurança na instalação.', 'These protections do not replace a physical safety thermostat in the installation.')}</p></section>
-<section aria-labelledby="open"><h2 id="open">{t('Projeto aberto', 'Open design')}</h2>
-<p class="intro">{t('O programa, a placa, o gabinete e o protocolo estão no GitHub, sob a licença GPL 3.', 'The firmware, the board, the enclosure and the protocol are on GitHub, under the GPL 3 licence.')}</p></section>
-{others(t, 'ensabrew-100a')}
-{contact(t)}"""
+    views = f"""<div class="views"><img src="{root}assets/ensabrew-front.webp" width="1113" height="841" alt="{t('Frente: visor, seis teclas e quatro luzes.', 'Front: display, six keys and four lights.')}">
+<img src="{root}assets/ensabrew-back.webp" width="1113" height="841" alt="{t('Traseira: conectores identificados para sensores e acionamentos.', 'Back: labelled connectors for sensors and outputs.')}"></div>"""
+    return sheet(t, root, "ensabrew-100a", t("O controlador que segue a receita da sua cerveja: enche, aquece, conta o tempo e chama você só quando precisa.",
+                                             "The controller that follows your beer recipe: it fills, heats, keeps the time and calls you only when needed."), (
+        (t("Do malte ao descanso", "From malt to rest"), steps(stages)),
+        (t("Quando algo sai do previsto", "When something goes wrong"), cards(guards, "cable drop clock power")
+         + warning(t("Estas proteções não substituem um termostato físico de segurança na instalação.", "These protections do not replace a physical safety thermostat in the installation."))),
+        (t("Frente e traseira", "Front and back"), views)), (
+        (t("Operação", "Operation"), t("Visor, seis teclas e quatro luzes. Funciona sem internet.", "Display, six keys and four lights. It works with no internet.")),
+        (t("Receita", "Recipe"), t("Até dez patamares de temperatura e tempo", "Up to ten temperature and time steps")),
+        (t("Entradas", "Inputs"), t("Temperatura, nível e fluxo de água", "Temperature, water level and water flow")),
+        (t("Saídas", "Outputs"), t("Aquecimento e válvula de água", "Heating and water valve")),
+        (t("Processador", "Processor"), "ATmega2561"),
+        (t("Projeto aberto", "Open design"), t("Programa, placa, gabinete e protocolo no GitHub, sob a licença GPL 3", "Firmware, board, enclosure and protocol on GitHub, under the GPL 3 licence"))),
+        actions=f'<a class="button quiet" href="{GITHUB}ENSABrew-100A">{t("Projeto no GitHub", "Project on GitHub")}</a>')
 
 
 def ensamed(t, root):
@@ -167,11 +247,16 @@ def ensamed(t, root):
         (t("Cabo rompido", "Broken cable"), t("A falta do sensor aparece como cabo rompido, separada do alarme de vazamento. No 200S, isso pede sensor analógico.", "A missing sensor is shown as a broken cable, apart from the leak alarm. On the 200S this requires an analogue sensor.")),
         (t("Histórico", "History"), t("Cada evento fica guardado com setor, data e hora.", "Each event is stored with its sector, date and time.")),
         (t("Croqui do posto", "Station sketch"), t("Um desenho do posto mostra onde está cada sensor, na cor do estado atual.", "A drawing of the station shows where each sensor is, in the colour of its present state.")))
-    return sheet(t, "ensamed", t("Monitoramento de vazamentos para postos de combustível. São 16 setores vigiados, com alarme no local e histórico do que aconteceu.",
+    return sheet(t, root, "ensamed", t("Monitoramento de vazamentos para postos de combustível. São 16 setores vigiados, com alarme no local e histórico do que aconteceu.",
                                  "Leak monitoring for fuel stations. It watches 16 sectors, with an alarm on site and a history of what happened."), (
-        (t("Dois modelos", "Two models"), rows(models)),
-        (t("O que o ENSAMed faz", "What ENSAMed does"), rows(functions)
-         + warning(t("O monitoramento não substitui as inspeções e a manutenção do posto.", "Monitoring does not replace the inspections and maintenance of the station.")))))
+        (t("Dois modelos", "Two models"), cards(models, "screen chart wifi")),
+        (t("O que o ENSAMed faz", "What ENSAMed does"), cards(functions, "bell cable list map")
+         + warning(t("O monitoramento não substitui as inspeções e a manutenção do posto.", "Monitoring does not replace the inspections and maintenance of the station.")))),
+        ((t("Setores", "Sectors"), t("16 por equipamento", "16 per unit")),
+        (t("Alarme", "Alarm"), t("Sonoro, no local, separado do aviso de cabo rompido", "Sound, on site, apart from the broken cable warning")),
+        (t("Registro", "Record"), t("No próprio equipamento, com setor, data e hora", "In the unit itself, with sector, date and time")),
+        (t("ENSAMed-200A", "ENSAMed-200A"), t("Visor, teclado e cabo de rede. Programa para Windows e Linux", "Display, keypad and network cable. Program for Windows and Linux")),
+        (t("ENSAMed-200S", "ENSAMed-200S"), t("Display e Wi-Fi. Páginas no próprio aparelho", "Display and Wi-Fi. Pages served by the unit itself"))))
 
 
 def ensacoin(t, root):
@@ -181,13 +266,18 @@ def ensacoin(t, root):
         (t("Preço ajustável", "Adjustable price"), t("O dono define quantas moedas a máquina cobra.", "The owner sets how many coins the machine charges.")),
         (t("Registro das moedas", "Coin record"), t("Cada moeda é registrada com data e hora na memória da máquina e pode ser enviada a um servidor.", "Each coin is recorded with date and time in the machine's memory and can be sent to a server.")),
         (t("Sem internet", "No internet"), t("A venda continua no local quando o servidor está fora do ar.", "Sales go on at the machine when the server is down.")))
-    return sheet(t, "ensacoin-100a", t("Comando por moedas para serviços de autoatendimento, como ar para pneus e aspirador. O cliente põe a moeda e a máquina libera o serviço.",
+    return sheet(t, root, "ensacoin-100a", t("Comando por moedas para serviços de autoatendimento, como ar para pneus e aspirador. O cliente põe a moeda e a máquina libera o serviço.",
                                        "Coin control for self-service equipment such as tyre air and vacuum cleaners. The customer inserts a coin and the machine releases the service."), (
-        (t("O que a máquina faz", "What the machine does"), rows(functions)),
+        (t("O que a máquina faz", "What the machine does"), cards(functions, "two drop coin save offline")),
         (t("Versão para água", "Version for water"), intro(t("Versão para fontanários. A máquina converte o valor das moedas em litros, abre a válvula e mede a água entregue.",
                                     "Version for public water points. The machine converts the value of the coins into litres, opens the valve and measures the water delivered."))),
         (t("Configuração no local", "Set up on site"), intro(t("O ENSACoinConfiguration, para Windows e Android, conecta-se ao Wi-Fi da máquina para ajustar preço, data e hora e acompanhar o que ela responde.",
-                                    "ENSACoinConfiguration, for Windows and Android, connects to the machine's Wi-Fi to set the price, date and time and to follow what it answers.")))))
+                                    "ENSACoinConfiguration, for Windows and Android, connects to the machine's Wi-Fi to set the price, date and time and to follow what it answers.")))),
+        ((t("Serviços", "Services"), t("Dois por máquina", "Two per machine")),
+        (t("Cobrança", "Charging"), t("Por tempo ou por volume, com preço ajustável", "By time or by volume, with adjustable price")),
+        (t("Registro", "Record"), t("Na memória da máquina, com data e hora", "In the machine's memory, with date and time")),
+        (t("Rede", "Network"), t("Opcional: a venda não depende do servidor", "Optional: sales do not depend on the server")),
+        (t("Configurador", "Set-up program"), t("Windows e Android", "Windows and Android"))))
 
 
 def ensamilk(t, root):
@@ -196,11 +286,16 @@ def ensamilk(t, root):
         (t("Medida em litros", "Measured in litres"), t("Um sensor de fluxo conta o volume e a válvula fecha na quantidade liberada.", "A flow sensor counts the volume and the valve closes at the amount released.")),
         (t("Ajuste da medida", "Measurement setting"), t("A calibração compara o volume contado com o de um recipiente medido.", "Calibration compares the volume counted with that of a measured container.")),
         (t("Registro das vendas", "Sales record"), t("Cada venda fica na memória do equipamento, com data e hora, e pode ser enviada a um servidor pelo Wi-Fi.", "Each sale stays in the unit's memory, with date and time, and can be sent to a server over Wi-Fi.")))
-    return sheet(t, "ensamilk-200a", t("Controlador para a venda de leite por volume. Recebe as moedas, abre a válvula e conta os litros.",
+    return sheet(t, root, "ensamilk-200a", t("Controlador para a venda de leite por volume. Recebe as moedas, abre a válvula e conta os litros.",
                                        "Controller for selling milk by volume. It takes the coins, opens the valve and counts the litres."), (
-        (t("O que o equipamento faz", "What the unit does"), rows(functions)),
+        (t("O que o equipamento faz", "What the unit does"), cards(functions, "two drop gear save")),
         (t("Operação no local", "Working on site"), intro(t("O equipamento tem visor e teclado para a configuração e continua vendendo sem o servidor. Ele também aceita o ENSACoinConfiguration, o mesmo configurador do ENSACoin.",
-                                    "The unit has a display and keypad for its settings and keeps selling without the server. It also works with ENSACoinConfiguration, the same tool used for ENSACoin.")))))
+                                    "The unit has a display and keypad for its settings and keeps selling without the server. It also works with ENSACoinConfiguration, the same tool used for ENSACoin.")))),
+        ((t("Saídas", "Outlets"), t("Duas, configuradas em separado", "Two, set up separately")),
+        (t("Medição", "Measurement"), t("Sensor de fluxo, com calibração", "Flow sensor, with calibration")),
+        (t("Pagamento", "Payment"), t("Moedas", "Coins")),
+        (t("Operação", "Operation"), t("Visor e teclado", "Display and keypad")),
+        (t("Registro", "Record"), t("Na memória do equipamento; envio opcional pelo Wi-Fi", "In the unit's memory; optional sending over Wi-Fi"))))
 
 
 def ensaflux(t, root):
@@ -209,13 +304,19 @@ def ensaflux(t, root):
         (t("Nível de água", "Water level"), t("Um sonar mede a distância até a água do tanque e avisa quando o nível passa do limite.", "A sonar measures the distance to the water in the tank and warns when the level goes past the limit.")),
         (t("Temperatura", "Temperature"), t("Dois termistores e um termopar, com limite de alarme.", "Two thermistors and one thermocouple, with an alarm limit.")),
         (t("Bateria", "Battery"), t("A carga da bateria é acompanhada junto com as medidas.", "The battery charge is followed along with the measurements.")))
-    return sheet(t, "ensaflux-100a", t("Coletor de medidas com Wi-Fi. Reúne consumo, nível de água e temperatura e envia tudo a um servidor.",
+    return sheet(t, root, "ensaflux-100a", t("Coletor de medidas com Wi-Fi. Reúne consumo, nível de água e temperatura e envia tudo a um servidor.",
                                        "Measurement collector with Wi-Fi. It gathers consumption, water level and temperature and sends everything to a server."), (
-        (t("O que ele mede", "What it measures"), rows(inputs)),
+        (t("O que ele mede", "What it measures"), cards(inputs, "pulse drop heat battery")),
         (t("Quando a rede cai", "When the network fails"), intro(t("As medidas vão para um cartão de memória, com data e hora, e são enviadas quando a conexão volta.",
                                     "The measurements go to a memory card, with date and time, and are sent when the connection returns."))),
         (t("Configuração no local", "Set up on site"), intro(t("O aparelho abre a sua própria rede Wi-Fi e uma página de configuração. Não precisa de internet nem de aplicativo.",
-                                    "The unit opens its own Wi-Fi network and a settings page. It needs no internet and no app.")))))
+                                    "The unit opens its own Wi-Fi network and a settings page. It needs no internet and no app.")))),
+        ((t("Pulsos", "Pulses"), t("Sete setores, com o ENSAPulse-100A", "Seven sectors, with the ENSAPulse-100A")),
+        (t("Nível", "Level"), t("Sonar", "Sonar")),
+        (t("Temperatura", "Temperature"), t("Dois termistores e um termopar", "Two thermistors and one thermocouple")),
+        (t("Rede", "Network"), t("Wi-Fi", "Wi-Fi")),
+        (t("Sem rede", "With no network"), t("Cartão de memória, com data e hora", "Memory card, with date and time")),
+        (t("Configuração", "Settings"), t("Página do próprio aparelho", "Page served by the unit itself"))))
 
 
 def ensapulse(t, root):
@@ -224,11 +325,15 @@ def ensapulse(t, root):
         (t("Abertura e fechamento", "Opening and closing"), t("Uma entrada também pode vigiar um contato e avisar quando ele abre ou fecha.", "An input can also watch a contact and report when it opens or closes.")),
         (t("Ajuste por entrada", "Setting per input"), t("Cada entrada tem o seu modo e os seus tempos.", "Each input has its own mode and times.")),
         (t("Envio confirmado", "Confirmed delivery"), t("Os pulsos só são dados como enviados depois da confirmação de quem recebe.", "Pulses only count as sent after the receiver confirms them.")))
-    return sheet(t, "ensapulse-100a", t("Contador de pulsos digitais para medidores e sensores de vazão, com sete entradas independentes.",
+    return sheet(t, root, "ensapulse-100a", t("Contador de pulsos digitais para medidores e sensores de vazão, com sete entradas independentes.",
                                         "Digital pulse counter for meters and flow sensors, with seven independent inputs."), (
-        (t("O que ele faz", "What it does"), rows(functions)),
+        (t("O que ele faz", "What it does"), cards(functions, "count relay gear offline")),
         (t("Junto com o ENSAFlux", "Together with ENSAFlux"), intro(t('O ENSAPulse conta e o <a href="ensaflux-100a.html">ENSAFlux-100A</a> recebe os pulsos e os leva para a rede. A comunicação serial também permite ligá-lo a outros sistemas.',
-                                    'ENSAPulse counts, and the <a href="ensaflux-100a.html">ENSAFlux-100A</a> receives the pulses and takes them to the network. Its serial link also allows connection to other systems.')))))
+                                    'ENSAPulse counts, and the <a href="ensaflux-100a.html">ENSAFlux-100A</a> receives the pulses and takes them to the network. Its serial link also allows connection to other systems.')))),
+        ((t("Entradas", "Inputs"), t("Sete, independentes", "Seven, independent")),
+        (t("Modos", "Modes"), t("Contagem de pulsos ou aviso de abertura e fechamento", "Pulse counting, or opening and closing reports")),
+        (t("Memória", "Memory"), t("O total não se perde sem energia", "The total is kept without power")),
+        (t("Comunicação", "Communication"), t("Serial, com confirmação", "Serial, with confirmation"))))
 
 
 def ensabiofeedback(t, root):
@@ -240,13 +345,15 @@ def ensabiofeedback(t, root):
         (t("Ritmo da respiração", "Breathing pace"), t("Um guia sobe ao inspirar e desce ao expirar, no tempo escolhido.", "A guide goes up to inhale and down to exhale, at the chosen pace.")),
         (t("Gráficos ao vivo", "Live charts"), t("As medidas e a coerência cardíaca aparecem durante a sessão.", "The measurements and the cardiac coherence are shown during the session.")),
         (t("Sessões guardadas", "Stored sessions"), t("O histórico fica no computador e pode ser exportado para planilha.", "The history stays on the computer and can be exported to a spreadsheet.")))
-    return sheet(t, "ensabiofeedback-100a", t("Aparelho de biofeedback que mede os batimentos no dedo. No computador, um jogo responde aos batimentos e um guia marca a respiração.",
+    return sheet(t, root, "ensabiofeedback-100a", t("Aparelho de biofeedback que mede os batimentos no dedo. No computador, um jogo responde aos batimentos e um guia marca a respiração.",
                                               "Biofeedback unit that measures the heartbeat at the finger. On the computer, a game responds to the heartbeat and a guide sets the breathing pace."), (
-        (t("O aparelho", "The unit"), rows(unit)),
-        (t("O jogo", "The game"), figure(root, "ensabiofeedback-game.webp", 1440, 810,
-            t("Cenário do jogo: plataforma clara em uma cidade futurista azul e verde.", "Game scenery: a light platform in a blue and green futuristic city."),
-            t("Cenário do jogo, que roda no Windows e funciona sem internet.", "Scenery of the game, which runs on Windows and works without internet."))
-         + rows(game) + warning(t("O ENSABiofeedback não faz diagnóstico e não substitui o acompanhamento de um profissional de saúde.", "ENSABiofeedback makes no diagnosis and does not replace the care of a health professional.")))))
+        (t("O aparelho", "The unit"), cards(unit, "heart wave cable")),
+        (t("O jogo", "The game"), cards(game, "breath chart save") + warning(t("O ENSABiofeedback não faz diagnóstico e não substitui o acompanhamento de um profissional de saúde.", "ENSABiofeedback makes no diagnosis and does not replace the care of a health professional.")))),
+        ((t("Sensor", "Sensor"), t("Óptico, no dedo", "Optical, at the finger")),
+        (t("Medidas", "Measurements"), t("Frequência cardíaca, HRV, RMSSD e pNN50", "Heart rate, HRV, RMSSD and pNN50")),
+        (t("Operação", "Operation"), t("Display próprio; funciona sem computador", "Own display; works without a computer")),
+        (t("Ligação", "Connection"), t("USB", "USB")),
+        (t("Jogo", "Game"), t("Windows, sem internet", "Windows, with no internet"))))
 
 
 def ensabrainzen(t, root):
@@ -254,11 +361,21 @@ def ensabrainzen(t, root):
         (t("Ver o sinal", "See the signal"), t("Mostra o sinal, a qualidade do contato e as faixas alfa e beta.", "It shows the signal, the contact quality and the alpha and beta bands.")),
         (t("Avaliar e treinar", "Assess and train"), t("As sessões acompanham índices de atenção e relaxamento, com aviso visual, som e guia de respiração.", "The sessions follow attention and relaxation indexes, with a visual cue, sound and a breathing guide.")),
         (t("Guardar", "Keep"), t("O histórico e os relatórios ficam no aparelho de quem usa, sem servidor.", "The history and reports stay on the user's own device, with no server.")))
-    return sheet(t, "ensabrainzen-100a", t("Leitor de sinais de EEG com eletrodos, ligado ao computador por USB ou Bluetooth, com aplicativo próprio.",
+    screens = '<div class="phones">' + "".join(f'<figure><img src="{root}assets/ensabrainzen-{file}.webp" width="540" height="{height}" alt="{text}"><figcaption>{text}</figcaption></figure>' for file, height, text in (
+        ("start", 945, t("Início: uso pessoal ou profissional", "Start: personal or professional use")),
+        ("sensor", 945, t("Sinal, contato e faixas", "Signal, contact and bands")),
+        ("train", 945, t("Treino com guia de respiração", "Training with a breathing guide")))) + "</div>"
+    return sheet(t, root, "ensabrainzen-100a", t("Leitor de sinais de EEG com eletrodos, ligado ao computador por USB ou Bluetooth, com aplicativo próprio.",
                                            "EEG signal reader with electrodes, connected to the computer over USB or Bluetooth, with its own app."), (
-        (t("O aplicativo", "The app"), rows(app)
+        (t("O aplicativo", "The app"), cards(app, "wave breath save")
          + warning(t("Não é dispositivo médico e não faz diagnóstico. Atenção e relaxamento são índices próprios do BrainZen, sem validação clínica.",
-                     "It is not a medical device and makes no diagnosis. Attention and relaxation are BrainZen's own indexes, with no clinical validation."))),),
+                     "It is not a medical device and makes no diagnosis. Attention and relaxation are BrainZen's own indexes, with no clinical validation."))),
+        (t("Telas do aplicativo", "App screens"), screens + intro(t("Os sinais destas telas são da simulação do próprio aplicativo. Não são de uma pessoa.", "The signals on these screens come from the app's own simulation. They are not from a person.")))),
+        ((t("Sinal", "Signal"), t("EEG, com eletrodos", "EEG, with electrodes")),
+        (t("Ligação", "Connection"), t("USB ou Bluetooth", "USB or Bluetooth")),
+        (t("Aplicativo", "App"), t("Celular e computador", "Phone and computer")),
+        (t("Dados", "Data"), t("Guardados só no aparelho de quem usa", "Kept only on the user's own device")),
+        (t("Situação", "Status"), t("Em desenvolvimento", "Under development"))),
         note=t("Projeto em desenvolvimento. O aplicativo está na primeira versão.", "Project under development. The app is in its first version."))
 
 
@@ -268,33 +385,41 @@ def ensafield(t, root):
         (t("Um ou dois sentidos", "One or two directions"), t("Gera trens de pulsos monopolares ou bipolares.", "It generates monopolar or bipolar pulse trains.")),
         (t("Disparo pelo pedal", "Pedal trigger"), t("O operador dispara os pulsos com um pedal.", "The operator triggers the pulses with a pedal.")),
         (t("Resultados", "Results"), t("Cada execução fica registrada no histórico do equipamento.", "Each run is recorded in the history of the unit.")))
-    return sheet(t, "ensafield-100a", t("Eletroporador: gera pulsos elétricos curtos, de alta tensão, com os parâmetros escolhidos em uma tela sensível ao toque.",
+    return sheet(t, root, "ensafield-100a", t("Eletroporador: gera pulsos elétricos curtos, de alta tensão, com os parâmetros escolhidos em uma tela sensível ao toque.",
                                         "Electroporator: it generates short, high-voltage electric pulses, with the parameters chosen on a touch screen."), (
-        (t("O painel", "The panel"), figure(root, "ensafield-panel.webp", 1600, 592,
-            t("Arte do painel frontal: chave liga e desliga, área da tela, três conectores, cinco luzes, ajuste e bornes de potência.", "Front panel artwork: power switch, screen area, three connectors, five lights, adjustment knob and power terminals."),
-            t("Arte do painel frontal, versão 1.1.", "Front panel artwork, version 1.1."))),
-        (t("O que ele faz", "What it does"), rows(functions)
-         + warning(t("O equipamento trabalha com alta tensão e se destina a pessoas treinadas.", "The unit works with high voltage and is intended for trained people.")))),
+        (t("O que ele faz", "What it does"), cards(functions, "list pulse pedal chart")
+         + warning(t("O equipamento trabalha com alta tensão e se destina a pessoas treinadas.", "The unit works with high voltage and is intended for trained people."))),),
+        ((t("Pulsos", "Pulses"), t("Monopolares ou bipolares", "Monopolar or bipolar")),
+        (t("Operação", "Operation"), t("Tela sensível ao toque", "Touch screen")),
+        (t("Disparo", "Trigger"), t("Pedal", "Pedal")),
+        (t("Registro", "Record"), t("Histórico no próprio equipamento", "History in the unit itself")),
+        (t("Situação", "Status"), t("Em desenvolvimento", "Under development"))),
         note=t("Projeto em desenvolvimento.", "Project under development."))
 
 
 def ensaino(t, root):
-    boards = "".join(f'<article><h3><a href="{GITHUB}{name}">{name}</a></h3><p>{text}</p><span class="tag">{t("projeto no GitHub", "design on GitHub")}</span></article>' for name, text in (
-        ("ENSAino-200A", t("Evolução da 100A, na versão 1.1. Traz esquema, placa, lista de peças, arquivos de fabricação e a pinagem do microcontrolador.",
-                           "Successor of the 100A, at version 1.1. It includes schematic, layout, bill of materials, fabrication files and the microcontroller pinout.")),
-        ("ENSAino-100A", t("A primeira placa da família, na versão 1.0. Traz esquema, placa, lista de peças e arquivos de fabricação.",
-                           "The first board of the family, at version 1.0. It includes schematic, layout, bill of materials and fabrication files."))))
+    boards = '<div class="boards">' + "".join(f"""<article><img src="{root}assets/{file}" width="{width}" height="{height}" alt="{t('Face de cima da placa', 'Top side of the board')} {name}">
+<h3><a href="{GITHUB}{name}">{name}</a></h3><p>{text}</p></article>""" for name, file, width, height, text in (
+        ("ENSAino-200A", "ensaino-200a.webp", 1600, 1488, t("Evolução da 100A, na versão 1.1, com cinco relés. Traz esquema, placa, lista de peças, arquivos de fabricação e a pinagem do microcontrolador.",
+                           "Successor of the 100A, at version 1.1, with five relays. It includes schematic, layout, bill of materials, fabrication files and the microcontroller pinout.")),
+        ("ENSAino-100A", "ensaino-100a.webp", 1600, 1498, t("A primeira placa da família, na versão 1.0, com dois relés. Traz esquema, placa, lista de peças e arquivos de fabricação.",
+                           "The first board of the family, at version 1.0, with two relays. It includes schematic, layout, bill of materials and fabrication files.")))) + "</div>"
     parts = (
         (t("Processador", "Processor"), t("Microcontrolador ATmega2561 a 16 MHz.", "ATmega2561 microcontroller at 16 MHz.")),
         (t("Comunicação", "Communication"), t("Ethernet, RS-485, Bluetooth e rádio de 433 MHz.", "Ethernet, RS-485, Bluetooth and 433 MHz radio.")),
         (t("Entradas e saídas", "Inputs and outputs"), t("Entradas isoladas por optoacoplador e relés.", "Inputs isolated by optocouplers, and relays.")),
         (t("Na própria placa", "On the board itself"), t("Relógio com bateria, memória para dados, visor de duas linhas e teclas.", "Clock with battery, data memory, two-line display and keys.")))
-    return sheet(t, "ensaino", t("Placas de desenvolvimento para automação, com rede, relés e visor. O projeto é aberto: dá para estudar, fabricar e modificar.",
+    return sheet(t, root, "ensaino", t("Placas de desenvolvimento para automação, com rede, relés e visor. O projeto é aberto: dá para estudar, fabricar e modificar.",
                                  "Development boards for automation, with network, relays and display. The design is open: you can study it, build it and change it."), (
-        (t("Duas placas", "Two boards"), f'<div class="rows">{boards}</div>'),
-        (t("O que há na placa", "What is on the board"), rows(parts)),
+        (t("Duas placas", "Two boards"), boards + intro(t("Imagens desenhadas a partir dos arquivos de fabricação publicados.", "Images drawn from the published fabrication files."))),
+        (t("O que há na placa", "What is on the board"), cards(parts, "chip wifi relay clock")),
         (t("Projeto aberto", "Open design"), intro(t("Os arquivos estão no GitHub, sob a licença GPL 3. Os repositórios trazem só o hardware, sem programa.",
-                                    "The files are on GitHub, under the GPL 3 licence. The repositories hold the hardware only, with no firmware.")))))
+                                    "The files are on GitHub, under the GPL 3 licence. The repositories hold the hardware only, with no firmware.")))),
+        ((t("Processador", "Processor"), t("ATmega2561 a 16 MHz", "ATmega2561 at 16 MHz")),
+        (t("Comunicação", "Communication"), t("Ethernet, RS-485, Bluetooth e rádio de 433 MHz", "Ethernet, RS-485, Bluetooth and 433 MHz radio")),
+        (t("Relés", "Relays"), t("Dois na 100A e cinco na 200A", "Two on the 100A and five on the 200A")),
+        (t("Entradas", "Inputs"), t("Isoladas por optoacoplador", "Isolated by optocouplers")),
+        (t("Licença", "Licence"), t("GPL 3", "GPL 3"))))
 
 
 PAGES = (
@@ -319,5 +444,5 @@ PAGES = (
     Page("ensafield-100a", lambda t: t("ENSAField-100A: eletroporador", "ENSAField-100A: electroporator"),
          lambda t: t("Eletroporador com tela sensível ao toque e protocolos salvos. Projeto em desenvolvimento.", "Electroporator with a touch screen and saved protocols. Project under development."), ensafield, "ensafield-panel.webp"),
     Page("ensaino", lambda t: t("ENSAino: placas de desenvolvimento abertas", "ENSAino: open development boards"),
-         lambda t: t("Placas ENSAino-100A e ENSAino-200A, com ATmega2561, rede e relés. Projeto aberto no GitHub.", "ENSAino-100A and ENSAino-200A boards, with ATmega2561, network and relays. Open design on GitHub."), ensaino),
+         lambda t: t("Placas ENSAino-100A e ENSAino-200A, com ATmega2561, rede e relés. Projeto aberto no GitHub.", "ENSAino-100A and ENSAino-200A boards, with ATmega2561, network and relays. Open design on GitHub."), ensaino, "ensaino-200a.webp"),
 )
