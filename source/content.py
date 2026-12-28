@@ -74,15 +74,21 @@ def contact(t):
 # Imagem real de cada produto (arquivo, largura, altura, descrição). Sem imagem própria, vale o desenho de art().
 PHOTOS = {
     "ensabrew-100a": ("ensabrew-front.webp", 1113, 841, ("Controlador ENSABrew-100A: caixa cinza com painel verde, visor e teclas.", "ENSABrew-100A controller: grey box with a green panel, display and keys.")),
-    "ensabiofeedback-100a": ("ensabiofeedback-game.webp", 1440, 810, ("Cenário do jogo: plataforma clara em uma cidade futurista azul e verde.", "Game scenery: a light platform in a blue and green futuristic city.")),
+    "ensamed": ("ensamed-200a.webp", 1040, 585, ("Painel ENSAMed-200A: caixa preta com visor, teclado numérico e conectores dos sensores à mostra.", "ENSAMed-200A panel: black box with display, numeric keypad and the sensor connectors in view.")),
+    "ensacoin-100a": ("ensacoin.webp", 344, 497, ("Máquina ENSACoin-100A: visor, dois botões verdes iluminados e moedeiro metálico.", "ENSACoin-100A machine: display, two lit green buttons and a metal coin acceptor.")),
+    "ensaflux-100a": ("ensaflux.webp", 1025, 886, ("Placa do ENSAFlux-100A ligada, com o visor e o sonar conectados por cabo.", "ENSAFlux-100A board switched on, with the display and the sonar on cables.")),
+    "ensabiofeedback-100a": ("ensabiofeedback-unit.webp", 1200, 710, ("Aparelho ENSABiofeedback-100A com o sensor de pulso e o cabo USB ligados.", "ENSABiofeedback-100A unit with the pulse sensor and the USB cable connected.")),
     "ensafield-100a": ("ensafield-panel.webp", 1600, 592, ("Arte do painel frontal: chave liga e desliga, área da tela, três conectores, cinco luzes, ajuste e bornes de potência.", "Front panel artwork: power switch, screen area, three connectors, five lights, adjustment knob and power terminals.")),
-    "ensaino": ("ensaino-200a.webp", 1600, 1488, ("Placa ENSAino-200A vista de cima, desenhada a partir dos arquivos de fabricação.", "ENSAino-200A board seen from above, drawn from its fabrication files.")),
+    "ensaino": ("ensaino-200a-photo.webp", 643, 576, ("Placa ENSAino-200A montada, com cinco relés na borda de baixo.", "Assembled ENSAino-200A board, with five relays along the lower edge.")),
 }
 CAPTIONS = {
     "ensabrew-100a": ("Imagem do projeto mecânico, versão 2.0.", "Image from the mechanical design, version 2.0."),
-    "ensabiofeedback-100a": ("Cenário do jogo que acompanha o aparelho.", "Scenery of the game that goes with the unit."),
+    "ensamed": ("ENSAMed-200A, com a tampa dos conectores aberta.", "ENSAMed-200A, with the connector cover open."),
+    "ensacoin-100a": ("ENSACoin-100A.", "ENSACoin-100A."),
+    "ensaflux-100a": ("Placa ligada, com visor e sonar.", "Board switched on, with display and sonar."),
+    "ensabiofeedback-100a": ("O aparelho com o sensor de pulso e o cabo USB.", "The unit with the pulse sensor and the USB cable."),
     "ensafield-100a": ("Arte do painel frontal, versão 1.1.", "Front panel artwork, version 1.1."),
-    "ensaino": ("ENSAino-200A, desenhada a partir dos arquivos de fabricação.", "ENSAino-200A, drawn from its fabrication files."),
+    "ensaino": ("ENSAino-200A montada.", "Assembled ENSAino-200A."),
 }
 
 # Ícones de linha, em uma grade de 24 por 24.
@@ -194,6 +200,13 @@ def cards(items, icons):
     return '<div class="functions">' + "".join(f'<article>{icon(i)}<h3>{name}</h3><p>{text}</p></article>' for i, (name, text) in zip(icons, items)) + "</div>"
 
 
+def gallery(root, items):
+    """Fotos lado a lado, cada uma com a sua legenda."""
+    return '<div class="gallery">' + "".join(
+        f'<figure><img src="{root}assets/{file}" width="{width}" height="{height}" alt="{text}"><figcaption>{text}</figcaption></figure>'
+        for file, width, height, text in items) + "</div>"
+
+
 def steps(items):
     return '<ol class="steps">' + "".join(f"<li><h3>{name}</h3><p>{text}</p></li>" for name, text in items) + "</ol>"
 
@@ -250,6 +263,10 @@ def ensamed(t, root):
     return sheet(t, root, "ensamed", t("Monitoramento de vazamentos para postos de combustível. São 16 setores vigiados, com alarme no local e histórico do que aconteceu.",
                                  "Leak monitoring for fuel stations. It watches 16 sectors, with an alarm on site and a history of what happened."), (
         (t("Dois modelos", "Two models"), cards(models, "screen chart wifi")),
+        (t("De perto", "Up close"), gallery(root, (
+            ("ensamed-200a-display.webp", 1200, 750, t("Visor do ENSAMed-200A", "ENSAMed-200A display")),
+            ("ensamed-sensor.webp", 900, 779, t("Sensor ENSASen-200A", "ENSASen-200A sensor")),
+            ("ensamed-200s-phone.webp", 639, 616, t("Menu do ENSAMed-200S no celular (ilustração)", "ENSAMed-200S menu on the phone (illustration)"))))),
         (t("O que o ENSAMed faz", "What ENSAMed does"), cards(functions, "bell cable list map")
          + warning(t("O monitoramento não substitui as inspeções e a manutenção do posto.", "Monitoring does not replace the inspections and maintenance of the station.")))),
         ((t("Setores", "Sectors"), t("16 por equipamento", "16 per unit")),
@@ -268,12 +285,20 @@ def ensacoin(t, root):
         (t("Sem internet", "No internet"), t("A venda continua no local quando o servidor está fora do ar.", "Sales go on at the machine when the server is down.")))
     return sheet(t, root, "ensacoin-100a", t("Comando por moedas para serviços de autoatendimento, como ar para pneus e aspirador. O cliente põe a moeda e a máquina libera o serviço.",
                                        "Coin control for self-service equipment such as tyre air and vacuum cleaners. The customer inserts a coin and the machine releases the service."), (
+        (t("Como se usa", "How to use it"), steps((
+            (t("Pôr a moeda", "Insert the coin"), t("O visor mostra o valor pedido.", "The display shows the amount.")),
+            (t("Escolher", "Choose"), t("O botão Opção alterna entre pneu e aspirador.", "The Opção button switches between tyre air and vacuum cleaner.")),
+            (t("Confirmar", "Confirm"), t("O botão Confirma libera o serviço.", "The Confirma button releases the service."))))),
         (t("O que a máquina faz", "What the machine does"), cards(functions, "two drop coin save offline")),
+        (t("Frente e medidas", "Front and size"), gallery(root, (
+            ("ensacoin-front.webp", 275, 490, t("Frente, com visor, botões e moedeiro", "Front, with display, buttons and coin acceptor")),
+            ("ensacoin-size.webp", 453, 520, t("122 mm de largura, 252 mm de altura e 262 mm de profundidade", "122 mm wide, 252 mm high and 262 mm deep"))))),
         (t("Versão para água", "Version for water"), intro(t("Versão para fontanários. A máquina converte o valor das moedas em litros, abre a válvula e mede a água entregue.",
                                     "Version for public water points. The machine converts the value of the coins into litres, opens the valve and measures the water delivered."))),
         (t("Configuração no local", "Set up on site"), intro(t("O ENSACoinConfiguration, para Windows e Android, conecta-se ao Wi-Fi da máquina para ajustar preço, data e hora e acompanhar o que ela responde.",
                                     "ENSACoinConfiguration, for Windows and Android, connects to the machine's Wi-Fi to set the price, date and time and to follow what it answers.")))),
         ((t("Serviços", "Services"), t("Dois por máquina", "Two per machine")),
+        (t("Medidas", "Size"), "122 x 252 x 262 mm"),
         (t("Cobrança", "Charging"), t("Por tempo ou por volume, com preço ajustável", "By time or by volume, with adjustable price")),
         (t("Registro", "Record"), t("Na memória da máquina, com data e hora", "In the machine's memory, with date and time")),
         (t("Rede", "Network"), t("Opcional: a venda não depende do servidor", "Optional: sales do not depend on the server")),
@@ -307,13 +332,16 @@ def ensaflux(t, root):
     return sheet(t, root, "ensaflux-100a", t("Coletor de medidas com Wi-Fi. Reúne consumo, nível de água e temperatura e envia tudo a um servidor.",
                                        "Measurement collector with Wi-Fi. It gathers consumption, water level and temperature and sends everything to a server."), (
         (t("O que ele mede", "What it measures"), cards(inputs, "pulse drop heat battery")),
+        (t("Conexões", "Connections"), gallery(root, (
+            ("ensaflux-parts.webp", 891, 737, t("Onde se liga cada sensor, a bateria e a alimentação", "Where each sensor, the battery and the power supply connect (labels in Portuguese)")),))),
         (t("Quando a rede cai", "When the network fails"), intro(t("As medidas vão para um cartão de memória, com data e hora, e são enviadas quando a conexão volta.",
                                     "The measurements go to a memory card, with date and time, and are sent when the connection returns."))),
         (t("Configuração no local", "Set up on site"), intro(t("O aparelho abre a sua própria rede Wi-Fi e uma página de configuração. Não precisa de internet nem de aplicativo.",
                                     "The unit opens its own Wi-Fi network and a settings page. It needs no internet and no app.")))),
         ((t("Pulsos", "Pulses"), t("Sete setores, com o ENSAPulse-100A", "Seven sectors, with the ENSAPulse-100A")),
         (t("Nível", "Level"), t("Sonar", "Sonar")),
-        (t("Temperatura", "Temperature"), t("Dois termistores e um termopar", "Two thermistors and one thermocouple")),
+        (t("Temperatura", "Temperature"), t("Dois termistores NTC e um termopar tipo K", "Two NTC thermistors and one type K thermocouple")),
+        (t("Energia", "Power"), t("5 V, com entradas para bateria de lítio de 3,7 V e painel solar de 5 V", "5 V, with inputs for a 3.7 V lithium battery and a 5 V solar panel")),
         (t("Rede", "Network"), t("Wi-Fi", "Wi-Fi")),
         (t("Sem rede", "With no network"), t("Cartão de memória, com data e hora", "Memory card, with date and time")),
         (t("Configuração", "Settings"), t("Página do próprio aparelho", "Page served by the unit itself"))))
@@ -347,8 +375,10 @@ def ensabiofeedback(t, root):
         (t("Sessões guardadas", "Stored sessions"), t("O histórico fica no computador e pode ser exportado para planilha.", "The history stays on the computer and can be exported to a spreadsheet.")))
     return sheet(t, root, "ensabiofeedback-100a", t("Aparelho de biofeedback que mede os batimentos no dedo. No computador, um jogo responde aos batimentos e um guia marca a respiração.",
                                               "Biofeedback unit that measures the heartbeat at the finger. On the computer, a game responds to the heartbeat and a guide sets the breathing pace."), (
-        (t("O aparelho", "The unit"), cards(unit, "heart wave cable")),
-        (t("O jogo", "The game"), cards(game, "breath chart save") + warning(t("O ENSABiofeedback não faz diagnóstico e não substitui o acompanhamento de um profissional de saúde.", "ENSABiofeedback makes no diagnosis and does not replace the care of a health professional.")))),
+        (t("O aparelho", "The unit"), cards(unit, "heart wave cable") + gallery(root, (
+            ("ensabiofeedback-side.webp", 1200, 857, t("Lateral, com as entradas dos sensores", "Side, with the sensor inputs")),))),
+        (t("O jogo", "The game"), cards(game, "breath chart save") + gallery(root, (
+            ("ensabiofeedback-game.webp", 1440, 810, t("Cenário do jogo", "Game scenery")),)) + warning(t("O ENSABiofeedback não faz diagnóstico e não substitui o acompanhamento de um profissional de saúde.", "ENSABiofeedback makes no diagnosis and does not replace the care of a health professional.")))),
         ((t("Sensor", "Sensor"), t("Óptico, no dedo", "Optical, at the finger")),
         (t("Medidas", "Measurements"), t("Frequência cardíaca, HRV, RMSSD e pNN50", "Heart rate, HRV, RMSSD and pNN50")),
         (t("Operação", "Operation"), t("Display próprio; funciona sem computador", "Own display; works without a computer")),
@@ -370,6 +400,8 @@ def ensabrainzen(t, root):
         (t("O aplicativo", "The app"), cards(app, "wave breath save")
          + warning(t("Não é dispositivo médico e não faz diagnóstico. Atenção e relaxamento são índices próprios do BrainZen, sem validação clínica.",
                      "It is not a medical device and makes no diagnosis. Attention and relaxation are BrainZen's own indexes, with no clinical validation."))),
+        (t("A placa", "The board"), gallery(root, (
+            ("ensabrainzen-board.webp", 1200, 473, t("Placa montada, vista de cima", "Assembled board, seen from above")),))),
         (t("Telas do aplicativo", "App screens"), screens + intro(t("Os sinais destas telas são da simulação do próprio aplicativo. Não são de uma pessoa.", "The signals on these screens come from the app's own simulation. They are not from a person.")))),
         ((t("Sinal", "Signal"), t("EEG, com eletrodos", "EEG, with electrodes")),
         (t("Ligação", "Connection"), t("USB ou Bluetooth", "USB or Bluetooth")),
@@ -428,21 +460,21 @@ PAGES = (
     Page("ensabrew-100a", lambda t: t("ENSABrew-100A: controlador para cerveja artesanal", "ENSABrew-100A: craft brewing controller"),
          lambda t: t("Controlador de brassagem e fervura que segue a receita, com até dez patamares.", "Mash and boil controller that follows the recipe, with up to ten steps."), ensabrew, "ensabrew-front.webp"),
     Page("ensamed", lambda t: t("ENSAMed: monitoramento de vazamentos em postos", "ENSAMed: leak monitoring for fuel stations"),
-         lambda t: t("Monitoramento de vazamentos em 16 setores para postos de combustível, com alarme e histórico.", "Leak monitoring in 16 sectors for fuel stations, with alarm and history."), ensamed),
+         lambda t: t("Monitoramento de vazamentos em 16 setores para postos de combustível, com alarme e histórico.", "Leak monitoring in 16 sectors for fuel stations, with alarm and history."), ensamed, "ensamed-200a.webp"),
     Page("ensacoin-100a", lambda t: t("ENSACoin-100A: comando por moedas", "ENSACoin-100A: coin control"),
-         lambda t: t("Comando por moedas para ar de pneu, aspirador e venda de água por volume.", "Coin control for tyre air, vacuum cleaners and water sold by volume."), ensacoin),
+         lambda t: t("Comando por moedas para ar de pneu, aspirador e venda de água por volume.", "Coin control for tyre air, vacuum cleaners and water sold by volume."), ensacoin, "ensacoin.webp"),
     Page("ensamilk-200a", lambda t: t("ENSAMilk-200A: venda de leite por volume", "ENSAMilk-200A: milk sold by volume"),
          lambda t: t("Controlador com duas saídas para a venda de leite por volume.", "Two-outlet controller for selling milk by volume."), ensamilk),
     Page("ensaflux-100a", lambda t: t("ENSAFlux-100A: coletor de medidas com Wi-Fi", "ENSAFlux-100A: measurement collector with Wi-Fi"),
-         lambda t: t("Reúne pulsos, nível de água e temperatura e envia a um servidor pelo Wi-Fi.", "Gathers pulses, water level and temperature and sends them to a server over Wi-Fi."), ensaflux),
+         lambda t: t("Reúne pulsos, nível de água e temperatura e envia a um servidor pelo Wi-Fi.", "Gathers pulses, water level and temperature and sends them to a server over Wi-Fi."), ensaflux, "ensaflux.webp"),
     Page("ensapulse-100a", lambda t: t("ENSAPulse-100A: contador de pulsos", "ENSAPulse-100A: pulse counter"),
          lambda t: t("Contador de pulsos digitais com sete entradas para medidores e sensores de vazão.", "Digital pulse counter with seven inputs for meters and flow sensors."), ensapulse),
     Page("ensabiofeedback-100a", lambda t: t("ENSABiofeedback-100A: batimentos e respiração", "ENSABiofeedback-100A: heartbeat and breathing"),
-         lambda t: t("Aparelho de biofeedback que mede os batimentos no dedo, com jogo de respiração para Windows.", "Biofeedback unit that measures the heartbeat at the finger, with a breathing game for Windows."), ensabiofeedback, "ensabiofeedback-game.webp"),
+         lambda t: t("Aparelho de biofeedback que mede os batimentos no dedo, com jogo de respiração para Windows.", "Biofeedback unit that measures the heartbeat at the finger, with a breathing game for Windows."), ensabiofeedback, "ensabiofeedback-unit.webp"),
     Page("ensabrainzen-100a", lambda t: t("ENSABrainZen-100A: leitor de EEG", "ENSABrainZen-100A: EEG reader"),
          lambda t: t("Leitor de sinais de EEG com aplicativo próprio. Projeto em desenvolvimento.", "EEG signal reader with its own app. Project under development."), ensabrainzen),
     Page("ensafield-100a", lambda t: t("ENSAField-100A: eletroporador", "ENSAField-100A: electroporator"),
          lambda t: t("Eletroporador com tela sensível ao toque e protocolos salvos. Projeto em desenvolvimento.", "Electroporator with a touch screen and saved protocols. Project under development."), ensafield, "ensafield-panel.webp"),
     Page("ensaino", lambda t: t("ENSAino: placas de desenvolvimento abertas", "ENSAino: open development boards"),
-         lambda t: t("Placas ENSAino-100A e ENSAino-200A, com ATmega2561, rede e relés. Projeto aberto no GitHub.", "ENSAino-100A and ENSAino-200A boards, with ATmega2561, network and relays. Open design on GitHub."), ensaino, "ensaino-200a.webp"),
+         lambda t: t("Placas ENSAino-100A e ENSAino-200A, com ATmega2561, rede e relés. Projeto aberto no GitHub.", "ENSAino-100A and ENSAino-200A boards, with ATmega2561, network and relays. Open design on GitHub."), ensaino, "ensaino-200a-photo.webp"),
 )
