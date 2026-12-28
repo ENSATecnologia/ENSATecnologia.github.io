@@ -78,7 +78,10 @@ PHOTOS = {
     "ensacoin-100a": ("ensacoin.webp", 344, 497, ("Máquina ENSACoin-100A: visor, dois botões verdes iluminados e moedeiro metálico.", "ENSACoin-100A machine: display, two lit green buttons and a metal coin acceptor.")),
     "ensaflux-100a": ("ensaflux.webp", 1025, 886, ("Placa do ENSAFlux-100A ligada, com o visor e o sonar conectados por cabo.", "ENSAFlux-100A board switched on, with the display and the sonar on cables.")),
     "ensabiofeedback-100a": ("ensabiofeedback-unit.webp", 1200, 710, ("Aparelho ENSABiofeedback-100A com o sensor de pulso e o cabo USB ligados.", "ENSABiofeedback-100A unit with the pulse sensor and the USB cable connected.")),
-    "ensafield-100a": ("ensafield-panel.webp", 1600, 592, ("Arte do painel frontal: chave liga e desliga, área da tela, três conectores, cinco luzes, ajuste e bornes de potência.", "Front panel artwork: power switch, screen area, three connectors, five lights, adjustment knob and power terminals.")),
+    "ensafield-100a": ("ensafield.webp", 1200, 704, ("ENSAField-100A: gabinete preto com alças, tela, conectores, bornes de potência e botão de ajuste.", "ENSAField-100A: black enclosure with handles, screen, connectors, power terminals and adjustment knob.")),
+    "ensamilk-200a": ("ensamilk.webp", 1000, 1259, ("Ilustração do ENSAMilk-200A com visor, teclado, moedeiro e duas saídas de leite sobre garrafas.", "Illustration of ENSAMilk-200A with display, keypad, coin slot and two milk outlets over bottles.")),
+    "ensapulse-100a": ("ensapulse.webp", 630, 306, ("Placa do contador de pulsos: bornes de entrada, sete isoladores e o microcontrolador.", "Pulse counter board: input terminals, seven isolators and the microcontroller.")),
+    "ensabrainzen-100a": ("ensabrainzen-board.webp", 688, 234, ("Placa BrainZen montada, vista de cima.", "Assembled BrainZen board, seen from above.")),
     "ensaino": ("ensaino-200a-photo.webp", 643, 576, ("Placa ENSAino-200A montada, com cinco relés na borda de baixo.", "Assembled ENSAino-200A board, with five relays along the lower edge.")),
 }
 CAPTIONS = {
@@ -87,7 +90,10 @@ CAPTIONS = {
     "ensacoin-100a": ("ENSACoin-100A.", "ENSACoin-100A."),
     "ensaflux-100a": ("Placa ligada, com visor e sonar.", "Board switched on, with display and sonar."),
     "ensabiofeedback-100a": ("O aparelho com o sensor de pulso e o cabo USB.", "The unit with the pulse sensor and the USB cable."),
-    "ensafield-100a": ("Arte do painel frontal, versão 1.1.", "Front panel artwork, version 1.1."),
+    "ensafield-100a": ("Imagem 3D, a partir do projeto mecânico e do painel.", "3D image, from the mechanical design and the panel."),
+    "ensamilk-200a": ("Ilustração 3D. O gabinete final pode mudar.", "3D illustration. The final enclosure may change."),
+    "ensapulse-100a": ("As entradas e o contador, na placa do ENSAFlux-100A.", "The inputs and the counter, on the ENSAFlux-100A board."),
+    "ensabrainzen-100a": ("A placa do leitor.", "The reader board."),
     "ensaino": ("ENSAino-200A montada.", "Assembled ENSAino-200A."),
 }
 
@@ -314,6 +320,8 @@ def ensamilk(t, root):
     return sheet(t, root, "ensamilk-200a", t("Controlador para a venda de leite por volume. Recebe as moedas, abre a válvula e conta os litros.",
                                        "Controller for selling milk by volume. It takes the coins, opens the valve and counts the litres."), (
         (t("O que o equipamento faz", "What the unit does"), cards(functions, "two drop gear save")),
+        (t("A placa", "The board"), gallery(root, (
+            ("ensaino-200a-photo.webp", 643, 576, t("Placa PCU-IOT-200A, usada no ENSAMilk-200A", "PCU-IOT-200A board, used in ENSAMilk-200A")),))),
         (t("Operação no local", "Working on site"), intro(t("O equipamento tem visor e teclado para a configuração e continua vendendo sem o servidor. Ele também aceita o ENSACoinConfiguration, o mesmo configurador do ENSACoin.",
                                     "The unit has a display and keypad for its settings and keeps selling without the server. It also works with ENSACoinConfiguration, the same tool used for ENSACoin.")))),
         ((t("Saídas", "Outlets"), t("Duas, configuradas em separado", "Two, set up separately")),
@@ -400,8 +408,8 @@ def ensabrainzen(t, root):
         (t("O aplicativo", "The app"), cards(app, "wave breath save")
          + warning(t("Não é dispositivo médico e não faz diagnóstico. Atenção e relaxamento são índices próprios do BrainZen, sem validação clínica.",
                      "It is not a medical device and makes no diagnosis. Attention and relaxation are BrainZen's own indexes, with no clinical validation."))),
-        (t("A placa", "The board"), gallery(root, (
-            ("ensabrainzen-board.webp", 1200, 473, t("Placa montada, vista de cima", "Assembled board, seen from above")),))),
+        (t("Faixa de cabeça", "Headband"), gallery(root, (
+            ("ensabrainzen-headband.webp", 603, 367, t("Estudo em 3D da faixa que leva o leitor", "3D study of the headband that carries the reader")),))),
         (t("Telas do aplicativo", "App screens"), screens + intro(t("Os sinais destas telas são da simulação do próprio aplicativo. Não são de uma pessoa.", "The signals on these screens come from the app's own simulation. They are not from a person.")))),
         ((t("Sinal", "Signal"), t("EEG, com eletrodos", "EEG, with electrodes")),
         (t("Ligação", "Connection"), t("USB ou Bluetooth", "USB or Bluetooth")),
@@ -420,7 +428,9 @@ def ensafield(t, root):
     return sheet(t, root, "ensafield-100a", t("Eletroporador: gera pulsos elétricos curtos, de alta tensão, com os parâmetros escolhidos em uma tela sensível ao toque.",
                                         "Electroporator: it generates short, high-voltage electric pulses, with the parameters chosen on a touch screen."), (
         (t("O que ele faz", "What it does"), cards(functions, "list pulse pedal chart")
-         + warning(t("O equipamento trabalha com alta tensão e se destina a pessoas treinadas.", "The unit works with high voltage and is intended for trained people."))),),
+         + warning(t("O equipamento trabalha com alta tensão e se destina a pessoas treinadas.", "The unit works with high voltage and is intended for trained people."))),
+        (t("Painel frontal", "Front panel"), gallery(root, (
+            ("ensafield-panel.webp", 1600, 592, t("Arte do painel, com o lugar da tela e dos conectores", "Panel artwork, with the screen and connector cut-outs")),)))),
         ((t("Pulsos", "Pulses"), t("Monopolares ou bipolares", "Monopolar or bipolar")),
         (t("Operação", "Operation"), t("Tela sensível ao toque", "Touch screen")),
         (t("Disparo", "Trigger"), t("Pedal", "Pedal")),
@@ -464,17 +474,17 @@ PAGES = (
     Page("ensacoin-100a", lambda t: t("ENSACoin-100A: comando por moedas", "ENSACoin-100A: coin control"),
          lambda t: t("Comando por moedas para ar de pneu, aspirador e venda de água por volume.", "Coin control for tyre air, vacuum cleaners and water sold by volume."), ensacoin, "ensacoin.webp"),
     Page("ensamilk-200a", lambda t: t("ENSAMilk-200A: venda de leite por volume", "ENSAMilk-200A: milk sold by volume"),
-         lambda t: t("Controlador com duas saídas para a venda de leite por volume.", "Two-outlet controller for selling milk by volume."), ensamilk),
+         lambda t: t("Controlador com duas saídas para a venda de leite por volume.", "Two-outlet controller for selling milk by volume."), ensamilk, "ensamilk.webp"),
     Page("ensaflux-100a", lambda t: t("ENSAFlux-100A: coletor de medidas com Wi-Fi", "ENSAFlux-100A: measurement collector with Wi-Fi"),
          lambda t: t("Reúne pulsos, nível de água e temperatura e envia a um servidor pelo Wi-Fi.", "Gathers pulses, water level and temperature and sends them to a server over Wi-Fi."), ensaflux, "ensaflux.webp"),
     Page("ensapulse-100a", lambda t: t("ENSAPulse-100A: contador de pulsos", "ENSAPulse-100A: pulse counter"),
-         lambda t: t("Contador de pulsos digitais com sete entradas para medidores e sensores de vazão.", "Digital pulse counter with seven inputs for meters and flow sensors."), ensapulse),
+         lambda t: t("Contador de pulsos digitais com sete entradas para medidores e sensores de vazão.", "Digital pulse counter with seven inputs for meters and flow sensors."), ensapulse, "ensapulse.webp"),
     Page("ensabiofeedback-100a", lambda t: t("ENSABiofeedback-100A: batimentos e respiração", "ENSABiofeedback-100A: heartbeat and breathing"),
          lambda t: t("Aparelho de biofeedback que mede os batimentos no dedo, com jogo de respiração para Windows.", "Biofeedback unit that measures the heartbeat at the finger, with a breathing game for Windows."), ensabiofeedback, "ensabiofeedback-unit.webp"),
     Page("ensabrainzen-100a", lambda t: t("ENSABrainZen-100A: leitor de EEG", "ENSABrainZen-100A: EEG reader"),
-         lambda t: t("Leitor de sinais de EEG com aplicativo próprio. Projeto em desenvolvimento.", "EEG signal reader with its own app. Project under development."), ensabrainzen),
+         lambda t: t("Leitor de sinais de EEG com aplicativo próprio. Projeto em desenvolvimento.", "EEG signal reader with its own app. Project under development."), ensabrainzen, "ensabrainzen-board.webp"),
     Page("ensafield-100a", lambda t: t("ENSAField-100A: eletroporador", "ENSAField-100A: electroporator"),
-         lambda t: t("Eletroporador com tela sensível ao toque e protocolos salvos. Projeto em desenvolvimento.", "Electroporator with a touch screen and saved protocols. Project under development."), ensafield, "ensafield-panel.webp"),
+         lambda t: t("Eletroporador com tela sensível ao toque e protocolos salvos. Projeto em desenvolvimento.", "Electroporator with a touch screen and saved protocols. Project under development."), ensafield, "ensafield.webp"),
     Page("ensaino", lambda t: t("ENSAino: placas de desenvolvimento abertas", "ENSAino: open development boards"),
          lambda t: t("Placas ENSAino-100A e ENSAino-200A, com ATmega2561, rede e relés. Projeto aberto no GitHub.", "ENSAino-100A and ENSAino-200A boards, with ATmega2561, network and relays. Open design on GitHub."), ensaino, "ensaino-200a-photo.webp"),
 )
