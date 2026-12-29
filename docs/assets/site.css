@@ -129,9 +129,9 @@ address { font-style: normal; margin-top: 1rem; }
 .shots { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; }
 .shots a { position: relative; display: block; background: #fff; border: 1px solid var(--band-2); border-radius: 14px; overflow: hidden; }
 .shots a:hover { border-color: var(--accent); }
-.shots a:first-child { grid-row: span 2; }
+.shots a:first-child { grid-column: span 2; }
+.shots a:first-child img { max-height: 19rem; }
 .shots img { width: 100%; height: 100%; object-fit: contain; padding: .5rem .5rem 1.6rem; }
-.shots a:first-child img { transform: scale(1.35); object-fit: contain; padding: 0; }
 .shots span { position: absolute; left: .8rem; bottom: .5rem; font-size: .8rem; font-weight: 600; color: #00756b; }
 @media (min-width: 900px) { .hero { grid-template-columns: 1fr minmax(0, 36rem); } }
 
@@ -151,6 +151,8 @@ main > section:last-child:not(.head) { padding-bottom: clamp(2.2rem, 4vw, 3.4rem
 :root[data-theme="dark"] .frame:has(img) figcaption { color: #536b66; }
 
 .cards { display: grid; gap: 1.1rem; margin-top: 1.2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); }
+.cards:has(> :only-child) { max-width: 24rem; }
+.cards:has(> :nth-child(2):last-child) { max-width: 52rem; }
 .card { position: relative; display: flex; flex-direction: column; background: var(--paper); border: 1px solid var(--rule); border-radius: 14px; overflow: hidden; transition: border-color .2s, box-shadow .2s; }
 .card:hover { border-color: var(--accent); box-shadow: 0 12px 28px -20px rgb(0 80 72 / .5); }
 .card .art { background: var(--paper); border-bottom: 1px solid var(--rule); }
@@ -209,3 +211,61 @@ address { margin-top: .5rem; }
 .open-boards .tag { font: 600 .8rem var(--text); color: var(--link); margin-bottom: .3rem; }
 .talk address { line-height: 1.9; margin: 0; }
 @media (min-width: 760px) { .open-boards, .talk { grid-template-columns: 1fr auto; } .open-boards img { width: 22rem; } }
+
+/* Loja, números do produto, atalhos da página e comparação */
+.shop { display: inline-flex; align-items: center; gap: .4rem; font-weight: 600; color: var(--link); }
+.top .shop { color: var(--link); }
+.shop .icon, .button .icon { width: 1.15rem; height: 1.15rem; padding: 0; margin: 0; background: none; border-radius: 0; stroke: currentColor; }
+.button { display: inline-flex; align-items: center; gap: .5rem; }
+.sold { float: right; font: 600 .72rem/1 var(--text); color: var(--link); background: var(--band); border-radius: 1rem; padding: .3rem .6rem; }
+.facts { list-style: none; margin: 0; padding: 0 var(--gutter); display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); border-bottom: 1px solid var(--rule); }
+.facts li { padding: 1.1rem 1rem 1.1rem 0; }
+.facts strong { display: block; font: 700 1.15rem/1.2 var(--display); letter-spacing: -.02em; color: var(--link); }
+.facts span { font-size: .85rem; color: var(--ink-2); }
+.jump { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; padding: .8rem var(--gutter); font-size: .9rem; }
+.jump a { text-decoration: none; }
+.jump a:hover { text-decoration: underline; }
+section[aria-labelledby] h2 { scroll-margin-top: 1rem; }
+.shop-band { display: grid; gap: 1rem 3rem; align-items: center; }
+.shop-band .actions { margin-top: 0; }
+@media (min-width: 760px) { .shop-band { grid-template-columns: 1fr auto; } }
+.scroll { overflow-x: auto; margin-top: 1.2rem; border: 1px solid var(--rule); border-radius: 14px; background: var(--paper); }
+.compare { width: 100%; min-width: 34rem; border-collapse: collapse; table-layout: fixed; }
+.compare th, .compare td { padding: .75rem 1.1rem; text-align: left; vertical-align: top; }
+.compare tr > :first-child { width: 11rem; }
+.compare tbody tr { border-top: 1px solid var(--rule); }
+.compare tbody th { font-weight: 600; color: var(--link); }
+.compare thead a { display: block; font: 700 1.05rem/1.3 var(--display); color: var(--ink); text-decoration: none; }
+.compare thead img { width: 100%; max-width: 15rem; background: #fff; border-radius: 10px; margin-bottom: .5rem; }
+.compare .more { margin-left: 1rem; white-space: nowrap; }
+.links td { padding-block: 1.1rem; }
+.gallery > :only-child img { max-height: 30rem; }
+@media (max-width: 640px) {
+  .compare { min-width: 0; font-size: .85rem; }
+  .compare th, .compare td { padding: .6rem .5rem; hyphens: auto; overflow-wrap: break-word; }
+  .compare tr > :first-child { width: 6.4rem; }
+  .compare thead a { font-size: .88rem; }
+  .compare .button { padding: .6rem .8rem; font-size: .82rem; }
+  .compare .more { display: block; margin: .6rem 0 0; }
+  .phones { grid-template-columns: 1fr 1fr; gap: .8rem; }
+  .brand img { height: 2rem; }
+  .tools { gap: .7rem; font-size: .9rem; }
+  .top-row { gap: .5rem .7rem; }
+}
+
+@media print {
+  .top, .foot, .actions, .jump, .skip, .talk, section[aria-labelledby="others"] { display: none !important; }
+  html { font-size: 10.5pt; }
+  .head { background: none; padding-top: 0; }
+  .head, .facts, section:not(.head) { padding-left: 0; padding-right: 0; }
+  section:not(.head) { padding-top: 1rem; padding-bottom: 0; background: none !important; }
+  .product-head { grid-template-columns: 1fr 15rem; }
+  .frame { box-shadow: none; }
+  .functions article, .specs div, .steps li, figure, tr { break-inside: avoid; }
+  h2, h3, .intro { break-after: avoid; }
+  .phones { grid-template-columns: repeat(3, 9rem); }
+  .gallery img, .gallery > :only-child img { max-height: 15rem; }
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .specs { break-inside: avoid; }
+  main::after { content: "ENSA Tecnologia  |  (48) 3017-1000  |  contato@ensa.com.br  |  www.ensa.com.br"; display: block; margin-top: 1.5rem; font-size: 9pt; color: #536b66; }
+}

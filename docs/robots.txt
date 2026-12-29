@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ensatecnologia.github.io/sitemap.xml

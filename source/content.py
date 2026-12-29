@@ -8,6 +8,19 @@ from urllib.parse import quote
 
 ADDRESS = "https://ensatecnologia.github.io/"
 GITHUB = "https://github.com/ENSATecnologia/"
+# Loja virtual: este site explica, a loja vende. Quando ela mudar de endereço, só esta linha muda.
+SHOP = "https://www.ensa.com.br/"
+STORE = {
+    "ensamed-200s": "ensamed-200s-monitoramento-ambiental-postos-combustiveis",
+    "ensamed-200a": "ensamed-200a-projeto-monitoramento-ambiental-completo-postos-combustiveis",
+    "ensasen-200a": "ensasen-200a-sensor-de-nivel-para-monitoramento-ambiental",
+    "ensacoin-100a": "ensacoin-100a-moedeiro-eletronico-e-controlador-de-acesso-portas-e-calibrador",
+    "ensabiofeedback-100a": "ensabiofeedback-100a-treinamento-emocional-reducao-de-estresse-e-ansiedade",
+    "ensacontroller-100a": "ensacontroller-100a-modulo-de-gestao-automacao-e-controle-de-acesso-condominial",
+    "ensamodio-100a": "ensamodio-100a-modulo-iot-portas-digitais-analogicas-raspberrypi-b1",
+    "ensaprotect-100b": "ensaprotect-100b-barreira-de-isolamento-opto-acoplado-com-8-canais-arduino",
+    "ensaino": "ensaiot-100a-placa-desenvolvimento-eletronico-codigos-exemplo-arduino",
+}
 Page = namedtuple("Page", "name title description main image", defaults=[""])
 
 
@@ -18,30 +31,41 @@ def brand(root):
 def tabs(t):
     return (("index", "index.html", t("Produtos", "Products")),
             ("custom", "index.html#custom", t("Projeto sob medida", "Custom design")),
+            ("ensamed", "ensamed.html", t("Comparar ENSAMed", "Compare ENSAMed")),
             ("ensaino", "ensaino.html", t("Placas abertas", "Open boards")),
             ("contact", "#contact", t("Contato", "Contact")))
 
 
 # Grupos da página inicial, por uso: nome, explicação e as páginas, na ordem.
 GROUPS = (
-    (("Postos e autoatendimento", "Fuel stations and self-service"),
-     ("ensamed", "ensacoin-100a", "ensamilk-200a")),
-    (("Produção e medição", "Production and metering"),
-     ("ensabrew-100a", "ensaflux-100a", "ensapulse-100a")),
+    (("Monitoramento em postos de combustível", "Fuel station monitoring"),
+     ("ensamed-200s", "ensamed-200a", "ensasen-200a")),
+    (("Autoatendimento e produção", "Self-service and production"),
+     ("ensacoin-100a", "ensamilk-200a", "ensabrew-100a")),
+    (("Automação e controle de acesso", "Automation and access control"),
+     ("ensacontroller-100a", "ensamodio-100a", "ensaprotect-100b")),
+    (("Medição à distância", "Remote metering"),
+     ("ensaflux-100a", "ensapulse-100a")),
     (("Biofeedback e pesquisa", "Biofeedback and research"),
      ("ensabiofeedback-100a", "ensabrainzen-100a", "ensafield-100a")),
 )
 # Os três do destaque, no topo da página inicial.
-HERO = ("ensacoin-100a", "ensamed", "ensabrew-100a")
+HERO = ("ensamed-200s", "ensacoin-100a", "ensabrew-100a")
 
 # Página, nome, área de uso e resumo: a lista da página inicial e a de "Outros produtos".
 CATALOG = (
     ("ensabrew-100a", "ENSABrew-100A", ("cerveja artesanal", "craft brewing"),
      ("Controlador para cerveja artesanal. Segue a receita sozinho, da brassagem à fervura, e pede o lúpulo na hora certa.",
       "Controller for craft brewing. It follows the recipe by itself, from mash to boil, and asks for the hops at the right time.")),
-    ("ensamed", "ENSAMed", ("postos de combustível", "fuel stations"),
-     ("Monitora vazamentos em 16 setores, com alarme no local e acompanhamento pelo computador ou pelo navegador.",
-      "Leak monitoring in 16 sectors, with an alarm on site and follow-up from the computer or the browser.")),
+    ("ensamed-200s", "ENSAMed-200S", ("postos de combustível", "fuel stations"),
+     ("Monitora vazamentos em 16 setores pelo Wi-Fi. Você acompanha pelo celular, sem instalar aplicativo.",
+      "Leak monitoring in 16 sectors over Wi-Fi. Follow it on your phone, with no app to install.")),
+    ("ensamed-200a", "ENSAMed-200A", ("postos de combustível", "fuel stations"),
+     ("Painel com visor, teclado e cabo de rede para 16 setores, com programa para o computador.",
+      "Panel with display, keypad and network cable for 16 sectors, with a computer program.")),
+    ("ensasen-200a", "ENSASen-200A", ("sensor", "sensor"),
+     ("Sensor de nível com boia, para sump e interstício de tanque. Usado com o ENSAMed.",
+      "Float level sensor for sumps and tank interstices. Used with ENSAMed.")),
     ("ensacoin-100a", "ENSACoin-100A", ("autoatendimento", "self-service"),
      ("Comando por moedas para ar de pneu, aspirador e venda de água por volume.",
       "Coin control for tyre air, vacuum cleaners and water sold by volume.")),
@@ -63,6 +87,15 @@ CATALOG = (
     ("ensafield-100a", "ENSAField-100A", ("eletroporação", "electroporation"),
      ("Eletroporador com tela sensível ao toque, protocolos salvos e histórico das execuções.",
       "Electroporator with a touch screen, saved protocols and a history of the runs.")),
+    ("ensacontroller-100a", "ENSAController-100A", ("controle de acesso", "access control"),
+     ("Controla portas, portões e cancelas por TAG ou leitor de proximidade, com cadastro pelo navegador.",
+      "Controls doors, gates and barriers by tag or proximity reader, with registration in the browser.")),
+    ("ensamodio-100a", "ENSAModIO-100A", ("automação", "automation"),
+     ("Lê sensores e contatos e aciona cargas à distância: bombas, portões, caixas d’água.",
+      "Reads sensors and contacts and switches loads remotely: pumps, gates, water tanks.")),
+    ("ensaprotect-100b", "ENSAProtect-100B", ("proteção de sinais", "signal protection"),
+     ("Oito canais isolados por luz, entre o sensor de campo e a entrada do controlador.",
+      "Eight optically isolated channels between the field sensor and the controller input.")),
     ("ensaino", "ENSAino", ("hardware aberto", "open hardware"),
      ("Placas de desenvolvimento 100A e 200A, com o projeto completo no GitHub.",
       "The 100A and 200A development boards, with the full design on GitHub.")),
@@ -74,7 +107,7 @@ def footer(t, root):
 <p>Rua José Salvador Diniz, 85, Ponte do Imaruim<br>Palhoça, SC, {t('Brasil', 'Brazil')}<br>CNPJ 80.443.245/0001-22</p></div>
 <div><h2>{t('Contato', 'Contact')}</h2><ul><li><a href="tel:+554830171000">{t('(48) 3017-1000', '+55 48 3017-1000')}</a></li>
 <li><a href="mailto:contato@ensa.com.br">contato@ensa.com.br</a></li>
-<li><a href="https://www.ensa.com.br">www.ensa.com.br</a></li><li><a href="https://github.com/ENSATecnologia">GitHub</a></li></ul></div>
+<li><a href="{SHOP}">{t('Loja', 'Shop')}</a></li><li><a href="https://github.com/ENSATecnologia">GitHub</a></li></ul></div>
 <div><h2>{t('Este site', 'This site')}</h2>
 <p>{t('Sem cookies, sem rastreadores e sem nada carregado de outros servidores.', 'No cookies, no trackers, nothing loaded from other servers.')}
 {t('Fonte', 'Typeface')}: Red Hat, <a href="{root}assets/OFL.txt">SIL Open Font License</a>.</p></div>"""
@@ -85,6 +118,20 @@ def whatsapp(t, subject=""):
     about = f" {subject}" if subject else ""
     return "https://wa.me/554830171000?text=" + quote(t(f"Olá! Gostaria de um orçamento{' do' + about if about else ''}.",
                                                        f"Hello! I would like a quote{' for' + about if about else ''}."))
+
+
+def store_link(page):
+    return f"{SHOP}produtos/{STORE[page]}/"
+
+
+def buy(t, page, name):
+    """Botões da abertura: comprar na loja quando ela tem o produto; senão, pedir orçamento."""
+    if page not in STORE:
+        return f'<a class="button" href="{whatsapp(t, name)}">{t("Pedir orçamento", "Ask for a quote")}</a>'
+    # Do ENSAMed-200A a loja vende o projeto completo, não o painel avulso.
+    label = t("Ver na loja", "See it in the shop") if page == "ensamed-200a" else t("Ver preço e comprar", "See price and buy")
+    return (f'<a class="button" href="{store_link(page)}">{icon("cart")}{label}</a>'
+            f'<a class="button quiet" href="{whatsapp(t, name)}">{t("Tirar uma dúvida", "Ask a question")}</a>')
 
 
 def quote_buttons(t, subject=""):
@@ -103,7 +150,12 @@ Rua José Salvador Diniz, 85, Ponte do Imaruim<br>Palhoça, SC, {t('Brasil', 'Br
 # Imagem real de cada produto (arquivo, largura, altura, descrição). Sem imagem própria, vale o desenho de art().
 PHOTOS = {
     "ensabrew-100a": ("ensabrew-front.webp", 1113, 841, ("Controlador ENSABrew-100A: caixa cinza com painel verde, visor e teclas.", "ENSABrew-100A controller: grey box with a green panel, display and keys.")),
-    "ensamed": ("card-ensamed.webp", 800, 600, ("Painel ENSAMed-200A: caixa preta com visor, teclado numérico e conectores dos sensores à mostra.", "ENSAMed-200A panel: black box with display, numeric keypad and the sensor connectors in view.")),
+    "ensamed-200s": ("ensamed-200s-set.webp", 1200, 838, ("ENSAMed-200S com a tampa dos conectores levantada e, ao lado, a tela de monitoramento no celular.", "ENSAMed-200S with the connector cover lifted and, beside it, the monitoring screen on a phone.")),
+    "ensasen-200a": ("ensasen-200a.webp", 934, 807, ("Sensor ENSASen-200A: corpo de alumínio, tampa branca e cabo preto enrolado.", "ENSASen-200A sensor: aluminium body, white cap and coiled black cable.")),
+    "ensacontroller-100a": ("ensacontroller-100a.webp", 500, 323, ("ENSAController-100A: caixa preta com oito conectores de porta na frente.", "ENSAController-100A: black box with eight door connectors at the front.")),
+    "ensamodio-100a": ("ensamodio-100a.webp", 500, 497, ("ENSAModIO-100A: caixa preta com antena e bornes verdes em dois lados.", "ENSAModIO-100A: black box with an antenna and green terminals on two sides.")),
+    "ensaprotect-100b": ("ensaprotect-100b.webp", 607, 436, ("ENSAProtect-100B: caixa preta compacta, de 138 por 92 por 40 milímetros.", "ENSAProtect-100B: compact black box, 138 by 92 by 40 millimetres.")),
+    "ensamed-200a": ("card-ensamed-200a.webp", 800, 600, ("Painel ENSAMed-200A: caixa preta com visor, teclado numérico e conectores dos sensores à mostra.", "ENSAMed-200A panel: black box with display, numeric keypad and the sensor connectors in view.")),
     "ensacoin-100a": ("ensacoin.webp", 344, 497, ("Máquina ENSACoin-100A: visor, dois botões verdes iluminados e moedeiro metálico.", "ENSACoin-100A machine: display, two lit green buttons and a metal coin acceptor.")),
     "ensaflux-100a": ("ensaflux.webp", 1025, 886, ("Placa do ENSAFlux-100A ligada, com o visor e o sonar conectados por cabo.", "ENSAFlux-100A board switched on, with the display and the sonar on cables.")),
     "ensabiofeedback-100a": ("card-ensabiofeedback-100a.webp", 800, 600, ("Aparelho ENSABiofeedback-100A: caixa branca com painel verde, visor e entradas dos sensores.", "ENSABiofeedback-100A unit: white box with a green panel, display and sensor inputs.")),
@@ -115,7 +167,12 @@ PHOTOS = {
 }
 CAPTIONS = {
     "ensabrew-100a": ("Imagem do projeto mecânico, versão 2.0.", "Image from the mechanical design, version 2.0."),
-    "ensamed": ("ENSAMed-200A, com a tampa dos conectores aberta.", "ENSAMed-200A, with the connector cover open."),
+    "ensamed-200s": ("Aparelho em ilustração; tela real, com nomes e estados inventados.", "Unit as an illustration; real screen, with made-up names and states."),
+    "ensasen-200a": ("O sensor com os seus 5 metros de cabo.", "The sensor with its 5 metres of cable."),
+    "ensacontroller-100a": ("ENSAController-100A.", "ENSAController-100A."),
+    "ensamodio-100a": ("ENSAModIO-100A.", "ENSAModIO-100A."),
+    "ensaprotect-100b": ("Medidas da caixa.", "Size of the box."),
+    "ensamed-200a": ("ENSAMed-200A, com a tampa dos conectores aberta.", "ENSAMed-200A, with the connector cover open."),
     "ensacoin-100a": ("ENSACoin-100A.", "ENSACoin-100A."),
     "ensaflux-100a": ("Placa ligada, com visor e sonar.", "Board switched on, with display and sonar."),
     "ensabiofeedback-100a": ("O aparelho, com as entradas dos sensores na lateral.", "The unit, with the sensor inputs on the side."),
@@ -125,6 +182,25 @@ CAPTIONS = {
     "ensabrainzen-100a": ("A placa do leitor.", "The reader board."),
     "ensaino": ("ENSAino-200A montada.", "Assembled ENSAino-200A."),
 }
+
+# Três ou quatro números que resumem cada produto, logo abaixo da abertura
+FACTS = {
+    "ensamed-200s": (("16", "setores", "sectors"), ("Wi-Fi", "sem aplicativo", "with no app"), ("9 a 12 V", "alimentação", "power supply"), ("80 m", "até cada sensor", "to each sensor")),
+    "ensamed-200a": (("16", "setores", "sectors"), ("Ethernet", "cabo de rede", "network cable"), ("20 teclas", "no painel", "on the panel"), ("80 m", "até cada sensor", "to each sensor")),
+    "ensasen-200a": (("5 m", "de cabo", "of cable"), ("82 mm", "de altura", "high"), ("42 mm", "de diâmetro", "in diameter"), ("IP66", "proteção", "protection")),
+    "ensacoin-100a": (("2", "serviços", "services"), ("122 mm", "de largura", "wide"), ("252 mm", "de altura", "high"), ("Sem rede", "continua vendendo", "it keeps selling")),
+    "ensamilk-200a": (("2", "saídas de leite", "milk outlets"), ("Litros", "medidos por sensor", "measured by a sensor"), ("Sem rede", "continua vendendo", "it keeps selling")),
+    "ensabrew-100a": (("10", "patamares", "steps"), ("6 teclas", "e visor", "and a display"), ("GPL 3", "projeto aberto", "open design")),
+    "ensacontroller-100a": (("8", "saídas de relé", "relay outputs"), ("4", "leitores Wiegand", "Wiegand readers"), ("12 V", "alimentação", "power supply"), ("Ethernet", "rede", "network")),
+    "ensamodio-100a": (("14", "entradas digitais", "digital inputs"), ("2", "entradas analógicas", "analogue inputs"), ("5", "saídas", "outputs"), ("API", "para outros sistemas", "for other systems")),
+    "ensaprotect-100b": (("8", "canais isolados", "isolated channels"), ("3,6 a 24 V", "alimentação", "power supply"), ("138 mm", "de comprimento", "long")),
+    "ensaflux-100a": (("7", "entradas de pulso", "pulse inputs"), ("Wi-Fi", "rede", "network"), ("Cartão", "guarda sem rede", "stores with no network")),
+    "ensapulse-100a": (("7", "entradas", "inputs"), ("2", "modos por entrada", "modes per input"), ("Memória", "não perde o total", "keeps the total")),
+    "ensabiofeedback-100a": (("USB", "ligação", "connection"), ("Visor", "funciona sem PC", "works without a PC"), ("Sem internet", "no jogo", "in the game")),
+    "ensaino": (("2 placas", "100A e 200A", "100A and 200A"), ("16 MHz", "ATmega2561", "ATmega2561"), ("GPL 3", "projeto aberto", "open design")),
+}
+FACTS_EN = {"9 a 12 V": "9 to 12 V", "20 teclas": "20 keys", "Sem rede": "Offline", "Litros": "Litres", "6 teclas": "6 keys", "3,6 a 24 V": "3.6 to 24 V",
+            "Cartão": "Card", "Memória": "Memory", "Visor": "Display", "Sem internet": "No internet", "2 placas": "2 boards"}
 
 # Ícones de linha, em uma grade de 24 por 24.
 ICONS = {
@@ -139,7 +215,8 @@ ICONS = {
     "screen": "M3 5h18v11H3zM9 20h6M12 16v4", "two": "M4 4h7v16H4zM13 4h7v16h-7zM7.500 8v3M16.500 8v3", "gear": "M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4M4 12h4M12 12h8M10 10v4",
     "pedal": "M4 19h16M5 16l13-6l1.500 3L7 19", "pulse": "M3 17h4V7h4v10h4V7h4v10h2", "count": "M4 6h16v12H4zM9.300 6v12M14.700 6v12M6.600 10v4M12 10v4M17.400 10v4",
     "breath": "M12 5v14M12 5l-4 4M12 5l4 4M4 19c2-2 3-2 5 0M15 19c2-2 3-2 5 0", "offline": "M12 3l8 3v6c0 5-3.500 7.500-8 9c-4.500-1.500-8-4-8-9V6zM8.500 12l2.500 2.500l4.500-5",
-    "relay": "M3 12h5l7-5M16 12h5M8 12v.1M12 16v4M9 20h6", "box": "M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500l8-4.500M12 12v9", "power": "M12 3v9M7 6.500a8 8 0 1 0 10 0", "list": "M9 6h11M9 12h11M9 18h11M4.500 6h.1M4.500 12h.1M4.500 18h.1",
+    "relay": "M3 12h5l7-5M16 12h5M8 12v.1M12 16v4M9 20h6", "box": "M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500l8-4.500M12 12v9", "cart": "M3 4h3l2.500 11h9.500l2.500-8H7M10 19.500v.1M17 19.500v.1", "shield": "M12 3l8 3v6c0 5-3.500 7.500-8 9c-4.500-1.500-8-4-8-9V6z", "phone": "M8 3h8v18H8zM11 18h2", "door": "M6 21V3h12v18M3 21h18M14.500 12v.1", "pump": "M5 21V4h9v17M3 21h13M7.500 7h4v4h-4M14 10h3v7h2V8l-2-2",
+    "power": "M12 3v9M7 6.500a8 8 0 1 0 10 0", "list": "M9 6h11M9 12h11M9 18h11M4.500 6h.1M4.500 12h.1M4.500 18h.1",
 }
 
 
@@ -197,7 +274,7 @@ def card_image(t, root, page, lazy=" loading=\"lazy\""):
 def tiles(t, root, items):
     """Cartões dos produtos, com imagem, área de uso e resumo."""
     return '<div class="cards">' + "".join(
-        f'<article class="card"><div class="art">{card_image(t, root, page)}</div><div class="in"><span class="tag">{t(*area)}</span><h3><a href="{page}.html">{name}</a></h3><p>{t(*text)}</p></div></article>'
+        f'<article class="card"><div class="art">{card_image(t, root, page)}</div><div class="in"><span class="tag">{t(*area)}{f'<b class="sold">{t("na loja", "in the shop")}</b>' if page in STORE else ""}</span><h3><a href="{page}.html">{name}</a></h3><p>{t(*text)}</p></div></article>'
         for page, name, area, text in items) + "</div>"
 
 
@@ -225,7 +302,10 @@ def home(t, root):
   'ENSA Tecnologia designs the board, the software and the enclosure in southern Brazil. Choose a ready product or ask for a custom one.')}</p>
 <p class="actions"><a class="button" href="#group1">{t('Ver os produtos', 'See the products')}</a><a class="button quiet" href="#custom">{t('Projeto sob medida', 'Custom design')}</a></p></div>
 <div class="shots">{shots}</div></section>
-{groups}<section class="open-boards" aria-labelledby="open"><div><p class="tag">{t('hardware aberto', 'open hardware')}</p><h2 id="open">ENSAino</h2>
+{groups}<section class="shop-band" aria-labelledby="shop"><div><h2 id="shop">{t('Aqui a parte técnica; na loja, a compra', 'The technical side here, the purchase in the shop')}</h2>
+<p class="intro">{t('Neste site você vê como cada equipamento funciona, as medidas e as ligações. Preço, frete e pagamento ficam na loja da ENSA.', 'This site shows how each unit works, its size and its connections. Price, shipping and payment are in the ENSA shop (in Portuguese).')}</p></div>
+<p class="actions"><a class="button" href="{SHOP}">{icon("cart")}{t('Ir para a loja', 'Go to the shop')}</a></p></section>
+<section class="open-boards" aria-labelledby="open"><div><p class="tag">{t('hardware aberto', 'open hardware')}</p><h2 id="open">ENSAino</h2>
 <p class="intro">{t(*items["ensaino"][3])}</p><p class="actions"><a class="button quiet" href="ensaino.html">{t('Conhecer as placas', 'See the boards')}</a></p></div>
 {card_image(t, root, "ensaino")}</section>
 {custom(t)}
@@ -238,12 +318,18 @@ def sheet(t, root, page, lead, sections, specs, note="", actions=""):
     note = f'\n<p class="note">{note}</p>' if note else ""
     caption = t(*CAPTIONS.get(page, ("Desenho ilustrativo.", "Illustrative drawing.")))
     data = '<dl class="specs">' + "".join(f"<div><dt>{key}</dt><dd>{value}</dd></div>" for key, value in specs) + "</dl>"
+    parts = (*sections, (t("Ficha técnica", "Data sheet"), data + f'<p class="actions"><button class="button quiet" type="button" data-print hidden>{t("Imprimir ou salvar em PDF", "Print or save as PDF")}</button></p>'))
     body = "".join(f'<section aria-labelledby="part{n}"><h2 id="part{n}">{title}</h2>\n{text}</section>\n'
-                   for n, (title, text) in enumerate((*sections, (t("Ficha técnica", "Data sheet"), data)), 1))
+                   for n, (title, text) in enumerate(parts, 1))
+    jump = "".join(f'<a href="#part{n}">{title}</a>' for n, (title, _) in enumerate(parts, 1))
+    english = t("pt", "en") == "en"
+    facts = "".join(f"<li><strong>{FACTS_EN.get(number, number) if english else number}</strong><span>{t(pt, en)}</span></li>" for number, pt, en in FACTS.get(page, ()))
+    facts = f'<ul class="facts">{facts}</ul>\n' if facts else ""
     return f"""<section class="head product-head"><div><p class="tag">{t(*area)}</p><h1>{name}</h1>
 <p class="lead">{lead}</p>{note}
-<p class="actions"><a class="button" href="{whatsapp(t, name)}">{t('Pedir orçamento', 'Ask for a quote')}</a>{actions}</p></div>
+<p class="actions">{buy(t, page, name)}{actions}</p></div>
 <figure class="frame art">{picture(t, root, page)}<figcaption>{caption}</figcaption></figure></section>
+{facts}<nav class="jump" aria-label="{t('Nesta página', 'On this page')}">{jump}</nav>
 {body}{others(t, root, page)}
 {contact(t, name)}"""
 
@@ -313,32 +399,186 @@ def ensabrew(t, root):
 
 
 def ensamed(t, root):
-    models = (
-        ("ENSAMed-200A", t("Painel com visor e teclado, ligado à rede. Vigia os setores sozinho, guarda os eventos e os envia ao programa do computador.",
-                           "Panel with a display and keypad, connected to the network. It watches the sectors by itself, stores the events and sends them to the computer program.")),
-        (t("Programa do 200A", "Program for the 200A"), t("Para Windows e Linux. Mostra os 16 setores, avisa o alarme em todas as telas, guarda o histórico e gera relatórios em PDF.",
-                           "For Windows and Linux. It shows the 16 sectors, announces the alarm on every screen, keeps the history and produces PDF reports.")),
-        ("ENSAMed-200S", t("Aparelho com display e Wi-Fi. O acompanhamento, o histórico e a configuração ficam em páginas do próprio aparelho, abertas no navegador.",
-                           "Unit with a display and Wi-Fi. Monitoring, history and settings are pages of the unit itself, opened in the browser.")))
+    """Página de comparação: os dois modelos lado a lado."""
+    items = {item[0]: item for item in CATALOG}
+    pair = ("ensamed-200s", "ensamed-200a")
+    rows = (
+        (t("Setores", "Sectors"), "16", "16"),
+        (t("Rede", "Network"), "Wi-Fi", t("Cabo de rede (Ethernet)", "Network cable (Ethernet)")),
+        (t("Onde se acompanha", "Where to follow it"), t("Celular ou computador, no navegador", "Phone or computer, in the browser"), t("Visor do painel e programa no computador", "Panel display and computer program")),
+        (t("Configuração", "Settings"), t("Páginas do próprio aparelho", "Pages served by the unit itself"), t("Teclado do painel ou programa", "Panel keypad or program")),
+        (t("Croqui do posto", "Station sketch"), t("No próprio aparelho", "In the unit itself"), t("No programa", "In the program")),
+        (t("Cabo rompido", "Broken cable"), t("Avisa, com o sensor no modo analógico", "Reported, with the sensor in analogue mode"), t("Avisa", "Reported")),
+        (t("Programa no computador", "Computer program"), t("Opcional", "Optional"), "Windows, Linux"),
+        (t("Alimentação", "Power supply"), t("9 a 12 V", "9 to 12 V"), t("110 ou 220 V", "110 or 220 V")),
+        (t("Sensor", "Sensor"), "ENSASen-200A", "ENSASen-200A"))
+    table = "".join(f'<tr><th scope="row">{name}</th><td>{s}</td><td>{a}</td></tr>' for name, s, a in rows)
+    heads = "".join(f'<th scope="col"><a href="{page}.html">{card_image(t, root, page, "")}{items[page][1]}</a></th>' for page in pair)
+    links = "".join(f'<td><a class="button" href="{page}.html">{t("Ver detalhes", "See details")}</a><a class="more" href="{store_link(page)}">{t("Na loja", "In the shop")}</a></td>' for page in pair)
+    choose = (
+        (t("Escolha o 200S", "Choose the 200S"), t("Se o posto tem Wi-Fi e a equipe quer ver tudo no celular, sem instalar nada.", "If the station has Wi-Fi and the team wants to see everything on the phone, with nothing to install.")),
+        (t("Escolha o 200A", "Choose the 200A"), t("Se o posto prefere um painel na parede, com teclado, cabo de rede e um computador na sala.", "If the station prefers a panel on the wall, with a keypad, a network cable and a computer in the office.")),
+        (t("Nos dois", "Both"), t("O alarme toca no local mesmo sem rede, sem computador e sem internet.", "The alarm sounds on site even with no network, no computer and no internet.")))
+    return f"""<section class="head"><p class="tag">{t('postos de combustível', 'fuel stations')}</p><h1>{t('ENSAMed: 200S ou 200A?', 'ENSAMed: 200S or 200A?')}</h1>
+<p class="lead">{t('Os dois vigiam 16 setores e tocam o alarme no local. Muda a forma de acompanhar: pelo celular ou por um painel com teclado.', 'Both watch 16 sectors and sound the alarm on site. What changes is how you follow it: on the phone, or on a panel with a keypad.')}</p></section>
+<section aria-labelledby="compare"><h2 id="compare">{t('Lado a lado', 'Side by side')}</h2>
+<div class="scroll" tabindex="0" role="region" aria-labelledby="compare"><table class="compare"><thead><tr><td></td>{heads}</tr></thead><tbody>{table}<tr class="links"><td></td>{links}</tr></tbody></table></div></section>
+<section aria-labelledby="choose"><h2 id="choose">{t('Como escolher', 'How to choose')}</h2>{cards(choose, "phone screen bell")}</section>
+<section aria-labelledby="sensor"><h2 id="sensor">{t('O sensor', 'The sensor')}</h2>{tiles(t, root, [items["ensasen-200a"]])}</section>
+{contact(t, "ENSAMed")}"""
+
+
+def ensamed_200s(t, root):
     functions = (
-        (t("Alarme no local", "Alarm on site"), t("O equipamento toca quando um setor entra em alarme. O operador silencia o som na hora.", "The unit sounds when a sector goes into alarm. The operator can silence it right away.")),
-        (t("Cabo rompido", "Broken cable"), t("A falta do sensor aparece como cabo rompido, separada do alarme de vazamento. No 200S, isso pede sensor analógico.", "A missing sensor is shown as a broken cable, apart from the leak alarm. On the 200S this requires an analogue sensor.")),
-        (t("Histórico", "History"), t("Cada evento fica guardado com setor, data e hora.", "Each event is stored with its sector, date and time.")),
-        (t("Croqui do posto", "Station sketch"), t("Um desenho do posto mostra onde está cada sensor, na cor do estado atual.", "A drawing of the station shows where each sensor is, in the colour of its present state.")))
-    return sheet(t, root, "ensamed", t("Monitoramento de vazamentos para postos de combustível. São 16 setores vigiados, com alarme no local e histórico do que aconteceu.",
-                                 "Leak monitoring for fuel stations. It watches 16 sectors, with an alarm on site and a history of what happened."), (
-        (t("Dois modelos", "Two models"), cards(models, "screen chart wifi")),
-        (t("De perto", "Up close"), gallery(root, (
-            ("ensamed-200a-display.webp", 1200, 750, t("Visor do ENSAMed-200A", "ENSAMed-200A display")),
-            ("ensamed-sensor.webp", 900, 779, t("Sensor ENSASen-200A", "ENSASen-200A sensor")),
-            ("ensamed-200s-phone.webp", 639, 616, t("Menu do ENSAMed-200S no celular (ilustração)", "ENSAMed-200S menu on the phone (illustration)"))))),
-        (t("O que o ENSAMed faz", "What ENSAMed does"), cards(functions, "bell cable list map")
-         + warning(t("O monitoramento não substitui as inspeções e a manutenção do posto.", "Monitoring does not replace the inspections and maintenance of the station.")))),
-        ((t("Setores", "Sectors"), t("16 por equipamento", "16 per unit")),
-        (t("Alarme", "Alarm"), t("Sonoro, no local, separado do aviso de cabo rompido", "Sound, on site, apart from the broken cable warning")),
-        (t("Registro", "Record"), t("No próprio equipamento, com setor, data e hora", "In the unit itself, with sector, date and time")),
-        (t("ENSAMed-200A", "ENSAMed-200A"), t("Visor, teclado e cabo de rede. Programa para Windows e Linux", "Display, keypad and network cable. Program for Windows and Linux")),
-        (t("ENSAMed-200S", "ENSAMed-200S"), t("Display e Wi-Fi. Páginas no próprio aparelho", "Display and Wi-Fi. Pages served by the unit itself"))))
+        (t("Alarme no local", "Alarm on site"), t("Som, luz e o nome do setor no display. Funciona sem rede e sem internet.", "Sound, light and the name of the sector on the display. It works with no network and no internet.")),
+        (t("Acompanhamento no celular", "Follow it on the phone"), t("O aparelho serve as próprias páginas. Basta abrir o navegador, sem instalar aplicativo.", "The unit serves its own pages. Just open the browser, with no app to install.")),
+        (t("Cabo rompido", "Broken cable"), t("Com o sensor no modo analógico, a falta do cabo é avisada à parte do vazamento.", "With the sensor in analogue mode, a missing cable is reported apart from a leak.")),
+        (t("Registros por sensor", "Records per sensor"), t("As três últimas ocorrências de cada sensor, com início, reconhecimento e fim.", "The last three occurrences of each sensor, with start, acknowledgement and end.")),
+        (t("Histórico e relatório", "History and report"), t("Cada evento fica no aparelho com data e hora. O relatório sai pelo navegador.", "Each event stays in the unit with date and time. The report comes out through the browser.")),
+        (t("Servidores", "Servers"), t("Envia os eventos por MQTT e guarda os que não saíram para quando a rede voltar.", "Sends the events over MQTT and keeps the unsent ones until the network returns.")))
+    screens = '<div class="phones">' + "".join(f'<figure><img src="{root}assets/{file}" width="540" height="1052" alt="{text}" loading="lazy"><figcaption>{text}</figcaption></figure>' for file, text in (
+        ("ensamed-200s-menu.webp", t("Menu do aparelho", "Menu of the unit")),
+        ("ensamed-200s-monitor.webp", t("Os 16 setores, um em alarme", "The 16 sectors, one in alarm")))) + "</div>"
+    return sheet(t, root, "ensamed-200s", t("Monitor de vazamentos para postos de combustível, com Wi-Fi. Vigia 16 setores, toca o alarme no local e mostra tudo no celular.",
+                                            "Leak monitor for fuel stations, with Wi-Fi. It watches 16 sectors, sounds the alarm on site and shows everything on the phone."), (
+        (t("Croqui do posto", "Station sketch"), intro(t("O desenho do posto mostra cada sensor na cor do estado atual. Em alarme, a página diz qual sensor é e onde ele fica.",
+                                                         "The drawing of the station shows each sensor in the colour of its present state. In an alarm, the page tells which sensor it is and where it is.")) + gallery(root, (
+            ("ensamed-200s-sketch.webp", 1400, 1023, t("Página do próprio aparelho, com um posto inventado e um alarme na bomba 2", "Page of the unit itself, with a made-up station and an alarm at pump 2 (in Portuguese)")),))),
+        (t("Telas no celular", "Phone screens"), screens + intro(t("Telas reais do aparelho, com nomes e estados inventados.", "Real screens of the unit, with made-up names and states. They are in Portuguese."))),
+        (t("O que ele faz", "What it does"), cards(functions, "bell phone cable list save wifi")
+         + warning(t("O monitoramento não substitui as inspeções e a manutenção do posto.", "Monitoring does not replace the inspections and maintenance of the station."))),
+        (t("Instalação", "Installation"), steps((
+            (t("Ligar os sensores", "Connect the sensors"), t("Dois fios por sensor, sem polaridade. São quatro bornes, com quatro sensores em cada um.", "Two wires per sensor, with no polarity. There are four connectors, with four sensors each.")),
+            (t("Entrar no Wi-Fi do aparelho", "Join the unit's Wi-Fi"), t("O ENSAMed-200S abre a própria rede. O nome dela aparece no display.", "ENSAMed-200S opens its own network. Its name is shown on the display.")),
+            (t("Dar nome aos setores", "Name the sectors"), t("Tanque, interstício, bomba, filtro ou sump, no navegador.", "Tank, interstice, pump, filter or sump, in the browser.")),
+            (t("Montar o croqui", "Build the sketch"), t("O aparelho desenha o posto a partir dos setores; você só ajusta.", "The unit draws the station from the sectors; you only adjust it.")))))),
+        ((t("Setores", "Sectors"), t("16, em quatro bornes de encaixe", "16, on four plug-in connectors")),
+        (t("Processador", "Processor"), "ESP32"),
+        (t("Leitura dos sensores", "Sensor reading"), t("12 bits, no modo digital ou analógico", "12 bits, in digital or analogue mode")),
+        (t("Alarme", "Alarm"), t("Som, luz e nome do setor no display", "Sound, light and name of the sector on the display")),
+        (t("Rede", "Network"), t("Wi-Fi, com páginas próprias e MQTT", "Wi-Fi, with its own pages and MQTT")),
+        (t("Alimentação", "Power supply"), t("9 a 12 V em corrente contínua, sem polaridade; 3 W", "9 to 12 V DC, with no polarity; 3 W")),
+        (t("Distância do sensor", "Distance to the sensor"), t("Até 80 m, com cabo blindado 2 x 22 AWG", "Up to 80 m, with 2 x 22 AWG shielded cable")),
+        (t("Temperatura de operação", "Operating temperature"), t("0 a 40 °C", "0 to 40 °C")),
+        (t("Sensor", "Sensor"), '<a href="ensasen-200a.html">ENSASen-200A</a>')),
+        actions=f'<a class="button quiet" href="ensamed.html">{t("Comparar com o 200A", "Compare with the 200A")}</a>')
+
+
+def ensamed_200a(t, root):
+    functions = (
+        (t("Alarme no local", "Alarm on site"), t("O painel toca e mostra o setor. A tecla ESC silencia na hora; um novo setor em alarme volta a tocar.", "The panel sounds and shows the sector. The ESC key silences it right away; a new sector in alarm sounds again.")),
+        (t("Cabo rompido", "Broken cable"), t("A falta do sensor aparece à parte do alarme de vazamento.", "A missing sensor is shown apart from the leak alarm.")),
+        (t("Até 9.300 eventos", "Up to 9,300 events"), t("Ficam no painel com setor, data e hora. Sem conexão, esperam e são enviados depois.", "Kept in the panel with sector, date and time. With no connection they wait and are sent later.")),
+        (t("Tudo pelo teclado", "Everything on the keypad"), t("Setores, tempos, rede e senhas se ajustam no próprio painel.", "Sectors, times, network and passwords are set on the panel itself.")))
+    program = (
+        (t("Os 16 setores na tela", "The 16 sectors on screen"), t("O alarme aparece em todas as telas do programa, com som.", "The alarm appears on every screen of the program, with sound.")),
+        (t("Croqui do posto", "Station sketch"), t("Mostra onde está o sensor em alarme. Também sai em PDF.", "It shows where the sensor in alarm is. It can also be saved as PDF.")),
+        (t("Relatórios", "Reports"), t("Histórico por período, setor e tipo de evento, em PDF.", "History by period, sector and event type, in PDF.")))
+    return sheet(t, root, "ensamed-200a", t("Painel de monitoramento de vazamentos para postos de combustível, com visor, teclado e cabo de rede. Vigia 16 setores sozinho, dia e noite.",
+                                            "Leak monitoring panel for fuel stations, with display, keypad and network cable. It watches 16 sectors by itself, day and night."), (
+        (t("O painel", "The panel"), cards(functions, "bell cable save list") + gallery(root, (
+            ("ensamed-200a-display.webp", 1200, 750, t("Visor e luzes de estado", "Display and status lights")),
+            ("ensamed-200a.webp", 1040, 585, t("Painel com os conectores à mostra", "Panel with the connectors in view"))))
+         + warning(t("O monitoramento não substitui as inspeções e a manutenção do posto.", "Monitoring does not replace the inspections and maintenance of the station."))),
+        (t("O programa no computador", "The computer program"), cards(program, "screen map chart") + gallery(root, (
+            ("ensamed-200a-monitor.webp", 990, 661, t("Setor 3 em alarme", "Sector 3 in alarm (in Portuguese)")),
+            ("ensamed-200a-history.webp", 990, 661, t("Histórico de eventos", "Event history (in Portuguese)"))))
+         + intro(t("Telas reais, com um painel simulado.", "Real screens, with a simulated panel.")))),
+        ((t("Setores", "Sectors"), t("16 entradas analógicas", "16 analogue inputs")),
+        (t("Operação", "Operation"), t("Visor e teclado de 20 teclas", "Display and 20-key keypad")),
+        (t("Registro", "Record"), t("Até 9.300 eventos, com setor, data e hora", "Up to 9,300 events, with sector, date and time")),
+        (t("Rede", "Network"), "Ethernet, TCP/IP"),
+        (t("Programa", "Program"), t("Windows e Linux", "Windows and Linux")),
+        (t("Alimentação", "Power supply"), t("110 ou 220 V; 3,25 W", "110 or 220 V; 3.25 W")),
+        (t("Distância do sensor", "Distance to the sensor"), t("Até 80 m, com cabo blindado 2 x 22 AWG", "Up to 80 m, with 2 x 22 AWG shielded cable")),
+        (t("Temperatura de operação", "Operating temperature"), t("10 a 55 °C", "10 to 55 °C")),
+        (t("Medidas", "Size"), "300 x 255 x 100 mm"),
+        (t("Sensor", "Sensor"), '<a href="ensasen-200a.html">ENSASen-200A</a>')),
+        actions=f'<a class="button quiet" href="ensamed.html">{t("Comparar com o 200S", "Compare with the 200S")}</a>')
+
+
+def ensasen(t, root):
+    functions = (
+        (t("Boia", "Float"), t("O líquido entra pela base, levanta a boia e muda o contato.", "Liquid enters at the base, lifts the float and changes the contact.")),
+        (t("Feito para combustível", "Made for fuel"), t("Boia e haste em polipropileno, que resiste a gasolina, etanol e diesel.", "Float and stem in polypropylene, which withstands petrol, ethanol and diesel.")),
+        (t("Fica no lugar", "It stays in place"), t("O corpo de alumínio dá peso e estabilidade ao sensor.", "The aluminium body gives the sensor weight and stability.")))
+    return sheet(t, root, "ensasen-200a", t("Sensor que avisa quando há líquido onde não deveria: no sump da bomba ou no interstício do tanque.",
+                                            "A sensor that tells when there is liquid where there should be none: in the pump sump or in the tank interstice."), (
+        (t("Como funciona", "How it works"), cards(functions, "drop pump shield")
+         + warning(t("Os dois furos do corpo, na base e no topo, precisam ficar livres para o sensor funcionar.", "The two holes in the body, at the base and at the top, must stay clear for the sensor to work."))),
+        (t("Medidas", "Size"), gallery(root, (("ensasen-size.webp", 579, 333, t("Corpo e boia, em milímetros", "Body and float, in millimetres")),))),
+        (t("Com qual equipamento", "Which unit it works with"), tiles(t, root, [item for item in CATALOG if item[0] in ("ensamed-200s", "ensamed-200a")]))),
+        ((t("Contato", "Contact"), t("Normalmente aberto, reversível para fechado", "Normally open, reversible to closed")),
+        (t("Corpo", "Body"), t("Alumínio, 82 mm de altura e 42 mm de diâmetro", "Aluminium, 82 mm high and 42 mm in diameter")),
+        (t("Boia", "Float"), t("Polipropileno, 28 mm de diâmetro e 23 mm de altura", "Polypropylene, 28 mm in diameter and 23 mm high")),
+        (t("Densidade mínima do líquido", "Minimum liquid density"), t("0,70", "0.70")),
+        (t("Pressão máxima", "Maximum pressure"), "2 bar"),
+        (t("Cabo", "Cable"), t("5 m, 2 x 0,5 mm²", "5 m, 2 x 0.5 mm²")),
+        (t("Vedação", "Seal"), "NBR"),
+        (t("Proteção", "Protection"), "IP66")))
+
+
+def ensacontroller(t, root):
+    functions = (
+        (t("Quatro leitores", "Four readers"), t("Leitores de proximidade ou antenas de veículo, no padrão Wiegand de 26 bits.", "Proximity readers or vehicle antennas, with the 26-bit Wiegand standard.")),
+        (t("Oito saídas", "Eight outputs"), t("Relés de 250 V e 5 A para portas, portões e cancelas.", "250 V, 5 A relays for doors, gates and barriers.")),
+        (t("Cadastro no navegador", "Registration in the browser"), t("Moradores, TAGs, controles e horários de acesso.", "Residents, tags, remotes and access times.")),
+        (t("Regras de passagem", "Passage rules"), t("Uma porta só abre depois que a outra fecha, com permissão por pessoa e horário.", "One door only opens after the other closes, with permission by person and time.")),
+        (t("Alarme de incêndio", "Fire alarm"), t("Uma entrada própria recebe o sinal da central de incêndio.", "A dedicated input takes the signal from the fire alarm panel.")),
+        (t("Outros sistemas", "Other systems"), t("Uma API leva os dados a sistemas de gestão.", "An API takes the data to management systems.")))
+    return sheet(t, root, "ensacontroller-100a", t("Controle de acesso para condomínios, estacionamentos e empresas. Lê a TAG, confere a permissão e abre a porta, o portão ou a cancela.",
+                                                   "Access control for condominiums, car parks and companies. It reads the tag, checks the permission and opens the door, gate or barrier."), (
+        (t("O que ele faz", "What it does"), cards(functions, "wifi relay list door bell gear")),
+        (t("Por dentro", "Inside"), gallery(root, (("ensacontroller-board.webp", 497, 336, t("Placa com os relés e os bornes de encaixe", "Board with the relays and the plug-in terminals")),)))),
+        ((t("Leitores", "Readers"), t("Quatro, Wiegand de 26 bits", "Four, 26-bit Wiegand")),
+        (t("Botoeiras", "Push buttons"), t("Quatro entradas", "Four inputs")),
+        (t("Contatos e fotocélulas", "Contacts and photocells"), t("Quatro entradas de contato seco", "Four dry contact inputs")),
+        (t("Incêndio", "Fire"), t("Uma entrada", "One input")),
+        (t("Saídas", "Outputs"), t("Oito relés, 250 V e 5 A", "Eight relays, 250 V and 5 A")),
+        (t("Isolamento", "Isolation"), t("Em todas as entradas e saídas", "On every input and output")),
+        (t("Rede", "Network"), "Ethernet, TCP/IP"),
+        (t("Alimentação", "Power supply"), t("12 V em corrente contínua; 4,2 W", "12 V DC; 4.2 W")),
+        (t("Temperatura de operação", "Operating temperature"), t("10 a 55 °C", "10 to 55 °C"))))
+
+
+def ensamodio(t, root):
+    uses = (
+        (t("Bombas", "Pumps"), t("Liga e desliga à distância e avisa quando a bomba falha.", "Switches on and off remotely and warns when the pump fails.")),
+        (t("Caixas d’água", "Water tanks"), t("Acompanha o nível e avisa antes de faltar ou transbordar.", "Follows the level and warns before it runs out or overflows.")),
+        (t("Portas e portões", "Doors and gates"), t("Mostra o que está aberto e aciona de longe.", "Shows what is open and operates it from afar.")),
+        (t("Energia", "Power"), t("Vigia a rede elétrica e a bateria.", "Watches the mains and the battery.")))
+    return sheet(t, root, "ensamodio-100a", t("Módulo que lê sensores e contatos e aciona cargas à distância. Serve para bombas, reservatórios, portões e painéis.",
+                                              "Module that reads sensors and contacts and switches loads remotely. For pumps, tanks, gates and panels."), (
+        (t("Onde se usa", "Where to use it"), cards(uses, "pump drop door power")),
+        (t("Ligações", "Connections"), gallery(root, (
+            ("ensamodio-side-a.webp", 500, 259, t("Entradas digitais e saídas", "Digital inputs and outputs")),
+            ("ensamodio-back.webp", 500, 380, t("Rede, antena e bornes de apoio", "Network, antenna and auxiliary terminals")))))),
+        ((t("Entradas digitais", "Digital inputs"), "14"),
+        (t("Entradas analógicas", "Analogue inputs"), t("Duas, para nível, temperatura ou tensão", "Two, for level, temperature or voltage")),
+        (t("Saídas digitais", "Digital outputs"), t("Cinco", "Five")),
+        (t("Energia", "Power"), t("Uma entrada para a rede elétrica e uma para a bateria", "One input for the mains and one for the battery")),
+        (t("Integração", "Integration"), t("Sistema web da ENSA ou API", "ENSA web system or API"))))
+
+
+def ensaprotect(t, root):
+    functions = (
+        (t("Isolamento", "Isolation"), t("O sinal passa por luz: não há ligação elétrica entre o campo e o controlador.", "The signal passes as light: there is no electrical connection between the field and the controller.")),
+        (t("Surtos", "Surges"), t("Cada canal tem um protetor contra picos de tensão.", "Each channel has a protector against voltage spikes.")),
+        (t("Excesso de corrente", "Overcurrent"), t("Um fusível que se rearma sozinho protege cada entrada.", "A self-resetting fuse protects each input.")),
+        (t("Níveis diferentes", "Different levels"), t("Liga um sensor de 24 V a um microcontrolador de 5 V.", "Connects a 24 V sensor to a 5 V microcontroller.")))
+    return sheet(t, root, "ensaprotect-100b", t("Barreira com oito canais entre os sensores de campo e o controlador. Separa a fiação externa da entrada do controlador.",
+                                                "Barrier with eight channels between the field sensors and the controller. It separates the outside wiring from the controller input."), (
+        (t("Como protege", "How it protects"), cards(functions, "offline pulse shield relay")),
+        (t("Ligação", "Wiring"), gallery(root, (
+            ("ensaprotect-wiring.webp", 599, 401, t("Sensores de um lado, controlador do outro", "Sensors on one side, controller on the other (labels in Portuguese)")),
+            ("ensaprotect-open.webp", 668, 378, t("Por dentro: um circuito igual para cada canal", "Inside: the same circuit for each channel")))))),
+        ((t("Canais", "Channels"), t("Oito, isolados um a um", "Eight, individually isolated")),
+        (t("Lado do sensor", "Sensor side"), t("3,6 a 24 V em corrente contínua", "3.6 to 24 V DC")),
+        (t("Lado do controlador", "Controller side"), t("5 V em corrente contínua", "5 V DC")),
+        (t("Proteção", "Protection"), t("Contra surto (TVS) e corrente (PTC rearmável), por canal", "Against surge (TVS) and overcurrent (resettable PTC), per channel")),
+        (t("Sinais", "Signals"), t("Converte PNP ou NPN em NPN", "Converts PNP or NPN to NPN")),
+        (t("Indicação", "Indication"), t("Uma luz para a alimentação de cada lado", "One light for the power supply of each side")),
+        (t("Medidas", "Size"), "138 x 92 x 40 mm")))
 
 
 def ensacoin(t, root):
@@ -445,7 +685,7 @@ def ensabiofeedback(t, root):
         (t("O aparelho", "The unit"), cards(unit, "heart wave cable") + gallery(root, (
             ("ensabiofeedback-unit.webp", 1200, 710, t("Com o sensor de pulso e o cabo USB", "With the pulse sensor and the USB cable")),))),
         (t("O jogo", "The game"), cards(game, "breath chart save") + gallery(root, (
-            ("ensabiofeedback-game.webp", 1440, 810, t("Cenário do jogo", "Game scenery")),)) + warning(t("O ENSABiofeedback não faz diagnóstico e não substitui o acompanhamento de um profissional de saúde.", "ENSABiofeedback makes no diagnosis and does not replace the care of a health professional.")))),
+            ("ensabiofeedback-session.webp", 1400, 712, t("Tela do jogo, com sinal simulado", "Game screen, with a simulated signal (in Portuguese)")),)) + warning(t("O ENSABiofeedback não faz diagnóstico e não substitui o acompanhamento de um profissional de saúde.", "ENSABiofeedback makes no diagnosis and does not replace the care of a health professional.")))),
         ((t("Sensor", "Sensor"), t("Óptico, no dedo", "Optical, at the finger")),
         (t("Medidas", "Measurements"), t("Frequência cardíaca, HRV, RMSSD e pNN50", "Heart rate, HRV, RMSSD and pNN50")),
         (t("Operação", "Operation"), t("Display próprio; funciona sem computador", "Own display; works without a computer")),
@@ -513,6 +753,9 @@ def ensaino(t, root):
     return sheet(t, root, "ensaino", t("Placas de desenvolvimento para automação, com rede, relés e visor. O projeto é aberto: dá para estudar, fabricar e modificar.",
                                  "Development boards for automation, with network, relays and display. The design is open: you can study it, build it and change it."), (
         (t("Duas placas", "Two boards"), boards + intro(t("Imagens desenhadas a partir dos arquivos de fabricação publicados.", "Images drawn from the published fabrication files."))),
+        (t("Placa montada", "Assembled board"), intro(t("A ENSAino-100A é vendida montada na loja, com o nome ENSAIoT-100A. PCU-IOT-100A, escrito na placa, é o nome de projeto dela.",
+                                        "The ENSAino-100A is sold assembled in the shop, under the name ENSAIoT-100A. PCU-IOT-100A, printed on the board, is its design name.")) + gallery(root, (
+            ("ensaiot-100a.webp", 398, 464, t("ENSAIoT-100A ligada, com o cabo de rede", "ENSAIoT-100A switched on, with the network cable")),))),
         (t("O que há na placa", "What is on the board"), cards(parts, "chip wifi relay clock")),
         (t("Projeto aberto", "Open design"), intro(t("Os arquivos estão no GitHub, sob a licença GPL 3. Os repositórios trazem só o hardware, sem programa.",
                                     "The files are on GitHub, under the GPL 3 licence. The repositories hold the hardware only, with no firmware.")))),
@@ -525,11 +768,23 @@ def ensaino(t, root):
 
 PAGES = (
     Page("index", lambda t: t("ENSA Tecnologia: equipamentos eletrônicos", "ENSA Tecnologia: electronic equipment"),
-         lambda t: t("Equipamentos eletrônicos projetados e feitos em Palhoça, SC.", "Electronic equipment designed and made in Palhoça, Brazil."), home, "card-ensamed.webp"),
+         lambda t: t("Equipamentos eletrônicos projetados e feitos em Palhoça, SC.", "Electronic equipment designed and made in Palhoça, Brazil."), home, "ensamed-200s-set.webp"),
     Page("ensabrew-100a", lambda t: t("ENSABrew-100A: controlador para cerveja artesanal", "ENSABrew-100A: craft brewing controller"),
          lambda t: t("Controlador de brassagem e fervura que segue a receita, com até dez patamares.", "Mash and boil controller that follows the recipe, with up to ten steps."), ensabrew, "ensabrew-front.webp"),
-    Page("ensamed", lambda t: t("ENSAMed: monitoramento de vazamentos em postos", "ENSAMed: leak monitoring for fuel stations"),
-         lambda t: t("Monitoramento de vazamentos em 16 setores para postos de combustível, com alarme e histórico.", "Leak monitoring in 16 sectors for fuel stations, with alarm and history."), ensamed, "ensamed-200a.webp"),
+    Page("ensamed", lambda t: t("ENSAMed-200S ou ENSAMed-200A: qual escolher", "ENSAMed-200S or ENSAMed-200A: which one to choose"),
+         lambda t: t("Comparação dos dois modelos de monitoramento de vazamentos da ENSA para postos.", "Comparison of ENSA's two leak monitoring models for fuel stations."), ensamed, "ensamed-200s-set.webp"),
+    Page("ensamed-200s", lambda t: t("ENSAMed-200S: vazamentos em postos, pelo Wi-Fi", "ENSAMed-200S: fuel station leak monitoring over Wi-Fi"),
+         lambda t: t("Monitor de vazamentos com 16 setores, Wi-Fi e páginas próprias para o celular.", "Leak monitor with 16 sectors, Wi-Fi and its own pages for the phone."), ensamed_200s, "ensamed-200s-set.webp"),
+    Page("ensamed-200a", lambda t: t("ENSAMed-200A: painel de vazamentos em postos", "ENSAMed-200A: fuel station leak panel"),
+         lambda t: t("Painel de monitoramento de vazamentos com 16 setores, visor, teclado e cabo de rede.", "Leak monitoring panel with 16 sectors, display, keypad and network cable."), ensamed_200a, "ensamed-200a.webp"),
+    Page("ensasen-200a", lambda t: t("ENSASen-200A: sensor de nível com boia", "ENSASen-200A: float level sensor"),
+         lambda t: t("Sensor de nível de líquido para sump e interstício de tanque de combustível.", "Liquid level sensor for sumps and fuel tank interstices."), ensasen, "ensasen-200a.webp"),
+    Page("ensacontroller-100a", lambda t: t("ENSAController-100A: controle de acesso", "ENSAController-100A: access control"),
+         lambda t: t("Controle de acesso para condomínios, com quatro leitores e oito saídas de relé.", "Access control for condominiums, with four readers and eight relay outputs."), ensacontroller, "ensacontroller-100a.webp"),
+    Page("ensamodio-100a", lambda t: t("ENSAModIO-100A: entradas e saídas à distância", "ENSAModIO-100A: remote inputs and outputs"),
+         lambda t: t("Módulo que lê sensores e aciona cargas à distância.", "Module that reads sensors and switches loads remotely."), ensamodio, "ensamodio-100a.webp"),
+    Page("ensaprotect-100b", lambda t: t("ENSAProtect-100B: oito canais isolados", "ENSAProtect-100B: eight isolated channels"),
+         lambda t: t("Barreira com oito canais isolados por luz para proteger entradas de controladores.", "Barrier with eight optically isolated channels to protect controller inputs."), ensaprotect, "ensaprotect-100b.webp"),
     Page("ensacoin-100a", lambda t: t("ENSACoin-100A: comando por moedas", "ENSACoin-100A: coin control"),
          lambda t: t("Comando por moedas para ar de pneu, aspirador e venda de água por volume.", "Coin control for tyre air, vacuum cleaners and water sold by volume."), ensacoin, "ensacoin.webp"),
     Page("ensamilk-200a", lambda t: t("ENSAMilk-200A: venda de leite por volume", "ENSAMilk-200A: milk sold by volume"),

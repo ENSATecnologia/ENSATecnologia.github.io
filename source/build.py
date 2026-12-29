@@ -3,6 +3,7 @@
 Cada texto é escrito nos dois idiomas com t(português, inglês). O português fica na
 raiz e o inglês em en/. Visual: o das páginas do Omphys.
 """
+import json
 import re
 from html import escape
 from pathlib import Path
@@ -23,6 +24,13 @@ def build(page, lang):
     current = lambda name: ' aria-current="page"' if name == page.name else ""
     tabs = "".join(f'<a href="{href}"{current(name)}>{label}</a>' for name, href, label in content.tabs(t))
     image = f'<meta property="og:image" content="{content.ADDRESS}assets/{page.image}">' if page.image else ""
+    item = next((i for i in content.CATALOG if i[0] == page.name), None)
+    data = {"@context": "https://schema.org", "@type": "Organization", "name": "ENSA Tecnologia", "url": content.ADDRESS, "logo": f"{content.ADDRESS}assets/logo.webp",
+            "telephone": "+55 48 3017-1000", "email": "contato@ensa.com.br", "sameAs": [content.SHOP, "https://github.com/ENSATecnologia"]}
+    if item:
+        data = {"@context": "https://schema.org", "@type": "WebPage", "name": page.title(t), "url": here, "description": page.description(t),
+                "about": {"@type": "Thing", "name": item[1]}, "publisher": {"@type": "Organization", "name": "ENSA Tecnologia"}}
+    data = json.dumps(data, ensure_ascii=False)
     return f"""<!doctype html>
 <html lang="{'pt-BR' if pt else 'en'}">
 <head>
@@ -32,11 +40,12 @@ def build(page, lang):
 <title>{escape(page.title(t))}</title>
 <meta name="description" content="{escape(page.description(t))}">
 <link rel="canonical" href="{here}">
-<link rel="alternate" hreflang="{'en' if pt else 'pt'}" href="{content.ADDRESS}{'en/' if pt else ''}{page.name}.html">
+<link rel="alternate" hreflang="{'en' if pt else 'pt'}" href="{content.ADDRESS}{'en/' if pt else ''}{'' if page.name == 'index' else page.name + '.html'}">
 <meta property="og:title" content="{escape(page.title(t))}">
 <meta property="og:description" content="{escape(page.description(t))}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{here}">{image}
+<script type="application/ld+json">{data}</script>
 <link rel="icon" href="{root}assets/icon.svg">
 <link rel="stylesheet" href="{root}assets/site.css">
 <script>{THEME}</script>
@@ -49,6 +58,7 @@ def build(page, lang):
 <button class="menu" type="button" aria-expanded="false" aria-controls="tabs">Menu</button>
 <nav id="tabs" class="tabs" aria-label="{t('Principal', 'Main')}">{tabs}</nav>
 <div class="tools">
+<a class="shop" href="{content.SHOP}">{content.icon("cart")}{t('Loja', 'Shop')}</a>
 <a href="{other}" hreflang="{'en' if pt else 'pt-BR'}" lang="{'en' if pt else 'pt-BR'}">{t('English', 'Português')}</a>
 <button class="theme" type="button" aria-label="{t('Mudar entre claro e escuro', 'Switch light and dark')}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
 </div></div></header>
@@ -70,5 +80,8 @@ for lang, folder in (("pt", OUT), ("en", OUT / "en")):
             pages = {(f / f"{p.name}.html").resolve() for f in (OUT, OUT / "en") for p in content.PAGES}
             assert target in pages or target.exists(), f"{lang}/{page.name}: {link} não existe"
         (folder / f"{page.name}.html").write_text(text, encoding="utf-8", newline="\n")
+pages = "".join(f"<url><loc>{content.ADDRESS}{folder}{'' if p.name == 'index' else p.name + '.html'}</loc></url>\n" for folder in ("", "en/") for p in content.PAGES)
+(OUT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{pages}</urlset>\n', encoding="utf-8", newline="\n")
+(OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {content.ADDRESS}sitemap.xml\n", encoding="utf-8", newline="\n")
 (OUT / ".nojekyll").touch()
 print(f"{2 * len(content.PAGES)} páginas em {OUT}")
