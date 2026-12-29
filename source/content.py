@@ -513,6 +513,7 @@ def ensasen(t, root):
         (t("Boia", "Float"), t("Polipropileno, 28 mm de diâmetro e 23 mm de altura", "Polypropylene, 28 mm in diameter and 23 mm high")),
         (t("Densidade mínima do líquido", "Minimum liquid density"), t("0,70", "0.70")),
         (t("Pressão máxima", "Maximum pressure"), "2 bar"),
+        (t("Temperatura máxima", "Maximum temperature"), "80 °C"),
         (t("Cabo", "Cable"), t("5 m, 2 x 0,5 mm²", "5 m, 2 x 0.5 mm²")),
         (t("Vedação", "Seal"), "NBR"),
         (t("Proteção", "Protection"), "IP66")))
