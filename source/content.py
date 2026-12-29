@@ -4,6 +4,7 @@ Nunca publicar aqui: senha, dado de cliente, defeito de segurança ou código de
 """
 import math
 from collections import namedtuple
+from urllib.parse import quote
 
 ADDRESS = "https://ensatecnologia.github.io/"
 GITHUB = "https://github.com/ENSATecnologia/"
@@ -16,9 +17,22 @@ def brand(root):
 
 def tabs(t):
     return (("index", "index.html", t("Produtos", "Products")),
+            ("custom", "index.html#custom", t("Projeto sob medida", "Custom design")),
             ("ensaino", "ensaino.html", t("Placas abertas", "Open boards")),
             ("contact", "#contact", t("Contato", "Contact")))
 
+
+# Grupos da página inicial, por uso: nome, explicação e as páginas, na ordem.
+GROUPS = (
+    (("Postos e autoatendimento", "Fuel stations and self-service"),
+     ("ensamed", "ensacoin-100a", "ensamilk-200a")),
+    (("Produção e medição", "Production and metering"),
+     ("ensabrew-100a", "ensaflux-100a", "ensapulse-100a")),
+    (("Biofeedback e pesquisa", "Biofeedback and research"),
+     ("ensabiofeedback-100a", "ensabrainzen-100a", "ensafield-100a")),
+)
+# Os três do destaque, no topo da página inicial.
+HERO = ("ensacoin-100a", "ensamed", "ensabrew-100a")
 
 # Página, nome, área de uso e resumo: a lista da página inicial e a de "Outros produtos".
 CATALOG = (
@@ -59,37 +73,52 @@ def footer(t, root):
     return f"""<div><p class="foot-brand">ENSA Tecnologia</p>
 <p>Rua José Salvador Diniz, 85, Ponte do Imaruim<br>Palhoça, SC, {t('Brasil', 'Brazil')}<br>CNPJ 80.443.245/0001-22</p></div>
 <div><h2>{t('Contato', 'Contact')}</h2><ul><li><a href="tel:+554830171000">{t('(48) 3017-1000', '+55 48 3017-1000')}</a></li>
+<li><a href="mailto:contato@ensa.com.br">contato@ensa.com.br</a></li>
 <li><a href="https://www.ensa.com.br">www.ensa.com.br</a></li><li><a href="https://github.com/ENSATecnologia">GitHub</a></li></ul></div>
 <div><h2>{t('Este site', 'This site')}</h2>
 <p>{t('Sem cookies, sem rastreadores e sem nada carregado de outros servidores.', 'No cookies, no trackers, nothing loaded from other servers.')}
 {t('Fonte', 'Typeface')}: Red Hat, <a href="{root}assets/OFL.txt">SIL Open Font License</a>.</p></div>"""
 
 
-def contact(t):
-    return f"""<section aria-labelledby="contact"><h2 id="contact">{t('Fale com a ENSA', 'Talk to ENSA')}</h2>
-<p class="phone"><a href="tel:+554830171000">{t('(48) 3017-1000', '+55 48 3017-1000')}</a></p>
-<address>Rua José Salvador Diniz, 85, Ponte do Imaruim, Palhoça, SC, {t('Brasil', 'Brazil')}</address></section>"""
+def whatsapp(t, subject=""):
+    """Conversa pronta no WhatsApp da ENSA; o cliente ainda confere e envia."""
+    about = f" {subject}" if subject else ""
+    return "https://wa.me/554830171000?text=" + quote(t(f"Olá! Gostaria de um orçamento{' do' + about if about else ''}.",
+                                                       f"Hello! I would like a quote{' for' + about if about else ''}."))
+
+
+def quote_buttons(t, subject=""):
+    mail = "mailto:contato@ensa.com.br?subject=" + quote(t("Orçamento", "Quote") + (f": {subject}" if subject else ""))
+    return f"""<a class="button" href="{whatsapp(t, subject)}">{t('Pedir orçamento no WhatsApp', 'Ask for a quote on WhatsApp')}</a><a class="button quiet" href="{mail}">{t('Por e-mail', 'By e-mail')}</a>"""
+
+
+def contact(t, subject=""):
+    return f"""<section class="talk" aria-labelledby="contact"><div><h2 id="contact">{t('Fale com a ENSA', 'Talk to ENSA')}</h2>
+<p class="intro">{t('Conte o que você precisa. Se já existe um produto para isso, indicamos; se não existe, projetamos.', 'Tell us what you need. If a product already does it, we point you to it; if not, we design one.')}</p>
+<p class="actions">{quote_buttons(t, subject)}</p></div>
+<address><a href="tel:+554830171000">{t('(48) 3017-1000', '+55 48 3017-1000')}</a><br><a href="mailto:contato@ensa.com.br">contato@ensa.com.br</a><br>
+Rua José Salvador Diniz, 85, Ponte do Imaruim<br>Palhoça, SC, {t('Brasil', 'Brazil')}</address></section>"""
 
 
 # Imagem real de cada produto (arquivo, largura, altura, descrição). Sem imagem própria, vale o desenho de art().
 PHOTOS = {
     "ensabrew-100a": ("ensabrew-front.webp", 1113, 841, ("Controlador ENSABrew-100A: caixa cinza com painel verde, visor e teclas.", "ENSABrew-100A controller: grey box with a green panel, display and keys.")),
-    "ensamed": ("ensamed-200a.webp", 1040, 585, ("Painel ENSAMed-200A: caixa preta com visor, teclado numérico e conectores dos sensores à mostra.", "ENSAMed-200A panel: black box with display, numeric keypad and the sensor connectors in view.")),
+    "ensamed": ("card-ensamed.webp", 800, 600, ("Painel ENSAMed-200A: caixa preta com visor, teclado numérico e conectores dos sensores à mostra.", "ENSAMed-200A panel: black box with display, numeric keypad and the sensor connectors in view.")),
     "ensacoin-100a": ("ensacoin.webp", 344, 497, ("Máquina ENSACoin-100A: visor, dois botões verdes iluminados e moedeiro metálico.", "ENSACoin-100A machine: display, two lit green buttons and a metal coin acceptor.")),
     "ensaflux-100a": ("ensaflux.webp", 1025, 886, ("Placa do ENSAFlux-100A ligada, com o visor e o sonar conectados por cabo.", "ENSAFlux-100A board switched on, with the display and the sonar on cables.")),
-    "ensabiofeedback-100a": ("ensabiofeedback-unit.webp", 1200, 710, ("Aparelho ENSABiofeedback-100A com o sensor de pulso e o cabo USB ligados.", "ENSABiofeedback-100A unit with the pulse sensor and the USB cable connected.")),
+    "ensabiofeedback-100a": ("card-ensabiofeedback-100a.webp", 800, 600, ("Aparelho ENSABiofeedback-100A: caixa branca com painel verde, visor e entradas dos sensores.", "ENSABiofeedback-100A unit: white box with a green panel, display and sensor inputs.")),
     "ensafield-100a": ("ensafield.webp", 1200, 704, ("ENSAField-100A: gabinete preto com alças, tela, conectores, bornes de potência e botão de ajuste.", "ENSAField-100A: black enclosure with handles, screen, connectors, power terminals and adjustment knob.")),
     "ensamilk-200a": ("ensamilk.webp", 1000, 1259, ("Ilustração do ENSAMilk-200A com visor, teclado, moedeiro e duas saídas de leite sobre garrafas.", "Illustration of ENSAMilk-200A with display, keypad, coin slot and two milk outlets over bottles.")),
     "ensapulse-100a": ("ensapulse.webp", 630, 306, ("Placa do contador de pulsos: bornes de entrada, sete isoladores e o microcontrolador.", "Pulse counter board: input terminals, seven isolators and the microcontroller.")),
     "ensabrainzen-100a": ("ensabrainzen-board.webp", 688, 234, ("Placa BrainZen montada, vista de cima.", "Assembled BrainZen board, seen from above.")),
-    "ensaino": ("ensaino-200a-photo.webp", 643, 576, ("Placa ENSAino-200A montada, com cinco relés na borda de baixo.", "Assembled ENSAino-200A board, with five relays along the lower edge.")),
+    "ensaino": ("card-ensaino.webp", 800, 600, ("Placa ENSAino-200A montada, com cinco relés na borda de baixo.", "Assembled ENSAino-200A board, with five relays along the lower edge.")),
 }
 CAPTIONS = {
     "ensabrew-100a": ("Imagem do projeto mecânico, versão 2.0.", "Image from the mechanical design, version 2.0."),
     "ensamed": ("ENSAMed-200A, com a tampa dos conectores aberta.", "ENSAMed-200A, with the connector cover open."),
     "ensacoin-100a": ("ENSACoin-100A.", "ENSACoin-100A."),
     "ensaflux-100a": ("Placa ligada, com visor e sonar.", "Board switched on, with display and sonar."),
-    "ensabiofeedback-100a": ("O aparelho com o sensor de pulso e o cabo USB.", "The unit with the pulse sensor and the USB cable."),
+    "ensabiofeedback-100a": ("O aparelho, com as entradas dos sensores na lateral.", "The unit, with the sensor inputs on the side."),
     "ensafield-100a": ("Imagem 3D, a partir do projeto mecânico e do painel.", "3D image, from the mechanical design and the panel."),
     "ensamilk-200a": ("Ilustração 3D. O gabinete final pode mudar.", "3D illustration. The final enclosure may change."),
     "ensapulse-100a": ("As entradas e o contador, na placa do ENSAFlux-100A.", "The inputs and the counter, on the ENSAFlux-100A board."),
@@ -110,7 +139,7 @@ ICONS = {
     "screen": "M3 5h18v11H3zM9 20h6M12 16v4", "two": "M4 4h7v16H4zM13 4h7v16h-7zM7.500 8v3M16.500 8v3", "gear": "M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4M4 12h4M12 12h8M10 10v4",
     "pedal": "M4 19h16M5 16l13-6l1.500 3L7 19", "pulse": "M3 17h4V7h4v10h4V7h4v10h2", "count": "M4 6h16v12H4zM9.300 6v12M14.700 6v12M6.600 10v4M12 10v4M17.400 10v4",
     "breath": "M12 5v14M12 5l-4 4M12 5l4 4M4 19c2-2 3-2 5 0M15 19c2-2 3-2 5 0", "offline": "M12 3l8 3v6c0 5-3.500 7.500-8 9c-4.500-1.500-8-4-8-9V6zM8.500 12l2.500 2.500l4.500-5",
-    "relay": "M3 12h5l7-5M16 12h5M8 12v.1M12 16v4M9 20h6", "power": "M12 3v9M7 6.500a8 8 0 1 0 10 0", "list": "M9 6h11M9 12h11M9 18h11M4.500 6h.1M4.500 12h.1M4.500 18h.1",
+    "relay": "M3 12h5l7-5M16 12h5M8 12v.1M12 16v4M9 20h6", "box": "M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500l8-4.500M12 12v9", "power": "M12 3v9M7 6.500a8 8 0 1 0 10 0", "list": "M9 6h11M9 12h11M9 18h11M4.500 6h.1M4.500 12h.1M4.500 18h.1",
 }
 
 
@@ -160,18 +189,46 @@ def picture(t, root, page):
     return f'<img src="{root}assets/{file}" width="{width}" height="{height}" alt="{t(*alt)}">'
 
 
+def card_image(t, root, page, lazy=" loading=\"lazy\""):
+    """Foto do cartão: todas em fundo branco, com o mesmo tamanho e a mesma margem."""
+    return f'<img src="{root}assets/card-{page}.webp" width="800" height="600" alt="{t(*PHOTOS[page][3])}"{lazy}>'
+
+
 def tiles(t, root, items):
     """Cartões dos produtos, com imagem, área de uso e resumo."""
     return '<div class="cards">' + "".join(
-        f'<article class="card"><div class="art">{picture(t, root, page)}</div><div class="in"><span class="tag">{t(*area)}</span><h3><a href="{page}.html">{name}</a></h3><p>{t(*text)}</p></div></article>'
+        f'<article class="card"><div class="art">{card_image(t, root, page)}</div><div class="in"><span class="tag">{t(*area)}</span><h3><a href="{page}.html">{name}</a></h3><p>{t(*text)}</p></div></article>'
         for page, name, area, text in items) + "</div>"
 
 
+def custom(t):
+    """Projeto sob medida: as etapas, da ideia ao equipamento testado."""
+    stages = (
+        ("list", t("Ideia", "Idea"), t("Você conta o problema. Definimos o que o equipamento mede, comanda e mostra.", "You tell us the problem. We define what the equipment measures, controls and shows.")),
+        ("chip", t("Placa", "Board"), t("Esquema, escolha dos componentes e desenho da placa.", "Schematic, choice of components and board layout.")),
+        ("screen", t("Programa", "Software"), t("O programa do equipamento e, se precisar, o do computador ou do celular.", "The program of the equipment and, if needed, the one for the computer or phone.")),
+        ("box", t("Gabinete", "Enclosure"), t("Caixa, painel e conectores, no lugar certo para o uso.", "Box, panel and connectors, in the right place for the use.")),
+        ("offline", t("Teste", "Test"), t("O conjunto é conferido em bancada antes da entrega.", "The whole set is checked on the bench before delivery.")))
+    return f"""<section aria-labelledby="custom"><h2 id="custom">{t('Projetamos o seu equipamento', 'We design your equipment')}</h2>
+<p class="intro">{t('Precisa de algo que não está na lista? Fazemos o projeto inteiro, com uma só equipe.', 'Need something that is not on the list? We do the whole design, with a single team.')}</p>
+<ol class="stages">{"".join(f"<li>{icon(i)}<h3>{name}</h3><p>{text}</p></li>" for i, name, text in stages)}</ol>
+<p class="actions">{quote_buttons(t, t("projeto sob medida", "a custom design"))}</p></section>"""
+
+
 def home(t, root):
-    return f"""<section class="head"><img class="big-logo" src="{root}assets/logo.webp" width="500" height="178" alt=""><h1>{t('Eletrônica feita em Palhoça', 'Electronics made in southern Brazil')}</h1>
-<p class="lead">{t('A ENSA Tecnologia projeta equipamentos eletrônicos por inteiro: a placa, o programa, o gabinete e o protocolo.',
-  'ENSA Tecnologia designs electronic equipment as a whole: the board, the firmware, the enclosure and the protocol.')}</p></section>
-<section aria-labelledby="products"><h2 id="products">{t('Produtos', 'Products')}</h2>{tiles(t, root, CATALOG)}</section>
+    items = {item[0]: item for item in CATALOG}
+    shots = "".join(f'<a href="{page}.html">{card_image(t, root, page, "")}<span>{items[page][1]}</span></a>' for page in HERO)
+    groups = "".join(f"""<section aria-labelledby="group{n}"><h2 id="group{n}">{t(*name)}</h2>{tiles(t, root, [items[page] for page in pages])}</section>
+""" for n, (name, pages) in enumerate(GROUPS, 1))
+    return f"""<section class="head hero"><div><h1>{t('Equipamentos eletrônicos, do projeto ao produto', 'Electronic equipment, from design to product')}</h1>
+<p class="lead">{t('A ENSA Tecnologia projeta em Palhoça a placa, o programa e o gabinete. Escolha um produto pronto ou peça um sob medida.',
+  'ENSA Tecnologia designs the board, the software and the enclosure in southern Brazil. Choose a ready product or ask for a custom one.')}</p>
+<p class="actions"><a class="button" href="#group1">{t('Ver os produtos', 'See the products')}</a><a class="button quiet" href="#custom">{t('Projeto sob medida', 'Custom design')}</a></p></div>
+<div class="shots">{shots}</div></section>
+{groups}<section class="open-boards" aria-labelledby="open"><div><p class="tag">{t('hardware aberto', 'open hardware')}</p><h2 id="open">ENSAino</h2>
+<p class="intro">{t(*items["ensaino"][3])}</p><p class="actions"><a class="button quiet" href="ensaino.html">{t('Conhecer as placas', 'See the boards')}</a></p></div>
+{card_image(t, root, "ensaino")}</section>
+{custom(t)}
 {contact(t)}"""
 
 
@@ -185,16 +242,18 @@ def sheet(t, root, page, lead, sections, specs, note="", actions=""):
                    for n, (title, text) in enumerate((*sections, (t("Ficha técnica", "Data sheet"), data)), 1))
     return f"""<section class="head product-head"><div><p class="tag">{t(*area)}</p><h1>{name}</h1>
 <p class="lead">{lead}</p>{note}
-<p class="actions"><a class="button" href="tel:+554830171000">{t('Ligar para a ENSA', 'Call ENSA')}</a>{actions}</p></div>
+<p class="actions"><a class="button" href="{whatsapp(t, name)}">{t('Pedir orçamento', 'Ask for a quote')}</a>{actions}</p></div>
 <figure class="frame art">{picture(t, root, page)}<figcaption>{caption}</figcaption></figure></section>
 {body}{others(t, root, page)}
-{contact(t)}"""
+{contact(t, name)}"""
 
 
 def others(t, root, page):
-    """Os três produtos seguintes da lista, e o caminho para todos."""
+    """Três produtos: primeiro os do mesmo grupo, depois os seguintes da lista."""
     here = next(k for k, item in enumerate(CATALOG) if item[0] == page)
-    following = [CATALOG[(here + k) % len(CATALOG)] for k in (1, 2, 3)]
+    group = next((pages for _, pages in GROUPS if page in pages), ())
+    around = [CATALOG[(here + k) % len(CATALOG)] for k in range(1, len(CATALOG))]
+    following = sorted(around, key=lambda item: item[0] not in group)[:3]
     return f"""<section aria-labelledby="others"><h2 id="others">{t('Outros produtos', 'Other products')}</h2>{tiles(t, root, following)}
 <p class="all"><a href="index.html">{t('Ver todos os produtos', 'See all products')}</a></p></section>"""
 
@@ -384,7 +443,7 @@ def ensabiofeedback(t, root):
     return sheet(t, root, "ensabiofeedback-100a", t("Aparelho de biofeedback que mede os batimentos no dedo. No computador, um jogo responde aos batimentos e um guia marca a respiração.",
                                               "Biofeedback unit that measures the heartbeat at the finger. On the computer, a game responds to the heartbeat and a guide sets the breathing pace."), (
         (t("O aparelho", "The unit"), cards(unit, "heart wave cable") + gallery(root, (
-            ("ensabiofeedback-side.webp", 1200, 857, t("Lateral, com as entradas dos sensores", "Side, with the sensor inputs")),))),
+            ("ensabiofeedback-unit.webp", 1200, 710, t("Com o sensor de pulso e o cabo USB", "With the pulse sensor and the USB cable")),))),
         (t("O jogo", "The game"), cards(game, "breath chart save") + gallery(root, (
             ("ensabiofeedback-game.webp", 1440, 810, t("Cenário do jogo", "Game scenery")),)) + warning(t("O ENSABiofeedback não faz diagnóstico e não substitui o acompanhamento de um profissional de saúde.", "ENSABiofeedback makes no diagnosis and does not replace the care of a health professional.")))),
         ((t("Sensor", "Sensor"), t("Óptico, no dedo", "Optical, at the finger")),
@@ -466,7 +525,7 @@ def ensaino(t, root):
 
 PAGES = (
     Page("index", lambda t: t("ENSA Tecnologia: equipamentos eletrônicos", "ENSA Tecnologia: electronic equipment"),
-         lambda t: t("Equipamentos eletrônicos projetados e feitos em Palhoça, SC.", "Electronic equipment designed and made in Palhoça, Brazil."), home, "ensabrew-front.webp"),
+         lambda t: t("Equipamentos eletrônicos projetados e feitos em Palhoça, SC.", "Electronic equipment designed and made in Palhoça, Brazil."), home, "card-ensamed.webp"),
     Page("ensabrew-100a", lambda t: t("ENSABrew-100A: controlador para cerveja artesanal", "ENSABrew-100A: craft brewing controller"),
          lambda t: t("Controlador de brassagem e fervura que segue a receita, com até dez patamares.", "Mash and boil controller that follows the recipe, with up to ten steps."), ensabrew, "ensabrew-front.webp"),
     Page("ensamed", lambda t: t("ENSAMed: monitoramento de vazamentos em postos", "ENSAMed: leak monitoring for fuel stations"),
