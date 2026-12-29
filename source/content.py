@@ -15,7 +15,7 @@ STORE = {
     "ensamed-200a": "ensamed-200a-projeto-monitoramento-ambiental-completo-postos-combustiveis",
     "ensasen-200a": "ensasen-200a-sensor-de-nivel-para-monitoramento-ambiental",
     "ensacoin-100a": "ensacoin-100a-moedeiro-eletronico-e-controlador-de-acesso-portas-e-calibrador",
-    "ensabiofeedback-100a": "ensabiofeedback-100a-treinamento-emocional-reducao-de-estresse-e-ansiedade",
+    "ensabiofeedback-100a": "ensabiofeedback-100a-treino-de-respiracao-com-biofeedback",
     "ensacontroller-100a": "ensacontroller-100a-modulo-de-gestao-automacao-e-controle-de-acesso-condominial",
     "ensamodio-100a": "ensamodio-100a-modulo-iot-portas-digitais-analogicas-raspberrypi-b1",
     "ensaprotect-100b": "ensaprotect-100b-barreira-de-isolamento-opto-acoplado-com-8-canais-arduino",
